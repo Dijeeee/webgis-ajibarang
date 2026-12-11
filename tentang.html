@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tentang — WebGIS Kecamatan Ajibarang</title>
+  <meta name="description" content="Informasi tujuan, fungsi Sistem Informasi Geografis, sumber data QGIS2WEB, teknologi, dan pengembang WebGIS Kecamatan Ajibarang, Kabupaten Banyumas.">
+  <link rel="icon" type="image/png" href="assets/img/logo-banyumas.png">
+
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="tentang">
+  <!-- Header / Navbar -->
+  <header class="site-header">
+    <div class="container navbar-inner">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-logo-wrap">
+          <img class="brand-logo" src="assets/img/logo-banyumas.png" alt="Logo Kabupaten Banyumas">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">WebGIS Kecamatan Ajibarang</span>
+          <span class="brand-subtitle">Kec. Ajibarang &middot; Kab. Banyumas</span>
+        </span>
+      </a>
+
+      <nav class="navbar-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="index.html" data-nav-page="beranda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Beranda</span>
+        </a>
+        <a class="nav-link" href="peta.html" data-nav-page="peta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>Peta Wilayah</span>
+        </a>
+        <a class="nav-link" href="desa.html" data-nav-page="desa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Daftar Desa</span>
+        </a>
+        <a class="nav-link" href="tentang.html" data-nav-page="tentang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Tentang</span>
+        </a>
+      </nav>
+
+      <button class="navbar-toggle" id="navbar-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav-drawer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+    <nav class="mobile-nav-list" aria-label="Navigasi seluler">
+      <a class="nav-link" href="index.html" data-nav-page="beranda">Beranda</a>
+      <a class="nav-link" href="peta.html" data-nav-page="peta">Peta Wilayah</a>
+      <a class="nav-link" href="desa.html" data-nav-page="desa">Daftar Desa</a>
+      <a class="nav-link" href="tentang.html" data-nav-page="tentang">Tentang</a>
+    </nav>
+  </div>
+
+  <main class="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-breadcrumb">
+          <button type="button" class="back-link" data-go-back data-fallback-href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>Kembali</span>
+          </button>
+          <span class="badge badge-primary">Kabupaten Banyumas &middot; Jawa Tengah</span>
+        </div>
+
+        <span class="section-eyebrow">Dokumentasi Aplikasi</span>
+        <h1 class="page-banner-title">Tentang WebGIS Kecamatan Ajibarang</h1>
+        <p class="page-banner-desc">
+          Penjelasan mengenai tujuan, fungsi Sistem Informasi Geografis, sumber data peta asli QGIS2WEB, teknologi yang digunakan, serta manfaat bagi masyarakat.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="about-grid">
+          <!-- 1. Tujuan Pembuatan -->
+          <article class="card about-card">
+            <div class="about-card-header">
+              <div class="about-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              </div>
+              <h2 class="about-card-title">Tujuan Pembuatan WebGIS</h2>
+            </div>
+            <p style="color: var(--color-text-secondary); margin-bottom: 10px;">
+              <strong>WebGIS Kecamatan Ajibarang</strong> dibangun untuk menyediakan media informasi geospasial berbasis web yang mudah diakses oleh masyarakat umum, perangkat desa, maupun pemangku kepentingan di wilayah Kecamatan Ajibarang, Kabupaten Banyumas, Provinsi Jawa Tengah.
+            </p>
+            <ul class="about-list">
+              <li>Menyajikan peta batas administrasi desa secara interaktif langsung melalui peramban web tanpa perlu menginstal aplikasi GIS desktop.</li>
+              <li>Mempermudah pencarian wilayah desa beserta ringkasan data kependudukan dan kode administrasi resmi.</li>
+              <li>Mengintegrasikan hasil pemetaan dari QGIS &amp; QGIS2WEB ke dalam antarmuka pemerintahan modern yang bersih dan nyaman dilihat.</li>
+            </ul>
+          </article>
+
+          <!-- 2. Fungsi Sistem Informasi Geografis -->
+          <article class="card about-card">
+            <div class="about-card-header">
+              <div class="about-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              </div>
+              <h2 class="about-card-title">Fungsi Sistem Informasi Geografis</h2>
+            </div>
+            <p style="color: var(--color-text-secondary); margin-bottom: 10px;">
+              Aplikasi ini menghubungkan data spasial (poligon batas wilayah desa) dengan data atribut deskriptif dalam satu sistem terpadu:
+            </p>
+            <ul class="about-list">
+              <li><strong>Visualisasi Spasial:</strong> Menampilkan lapisan poligon batas desa dengan simbologi warna berbeda dan label wilayah yang rapi.</li>
+              <li><strong>Pencarian &amp; Navigasi Otomatis:</strong> Menemukan desa berdasarkan nama maupun kode wilayah (<code>kode_kd</code>) serta melakukan zoom otomatis.</li>
+              <li><strong>Inspeksi Atribut:</strong> Menampilkan panel informasi terstruktur untuk setiap desa terpilih disertai sorotan batas wilayah (highlight).</li>
+              <li><strong>Pengaturan Layer &amp; Basemap:</strong> Mengaktifkan/menonaktifkan layer desa, memilih peta dasar, serta melihat legenda dinamis.</li>
+            </ul>
+          </article>
+
+          <!-- 3. Sumber Data Peta -->
+          <article class="card about-card">
+            <div class="about-card-header">
+              <div class="about-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              </div>
+              <h2 class="about-card-title">Sumber Data Peta (QGIS2WEB Asli)</h2>
+            </div>
+            <p style="color: var(--color-text-secondary); margin-bottom: 8px;">
+              Seluruh batas geografis, koordinat, dan atribut desa dipertahankan utuh dari hasil ekspor proyek <strong>QGIS</strong> menggunakan plugin <strong>qgis2web</strong>:
+            </p>
+            <table class="gis-audit-table">
+              <tr>
+                <th>Cakupan Layer</th>
+                <td id="about-layer-count">-</td>
+              </tr>
+              <tr>
+                <th>Sistem Koordinat</th>
+                <td id="about-crs">-</td>
+              </tr>
+              <tr>
+                <th>Struktur Atribut</th>
+                <td id="about-attr-count">-</td>
+              </tr>
+              <tr>
+                <th>Lokasi Data Asli</th>
+                <td><code>qgis2web/data/*.js</code> &amp; <code>layers_manifest.js</code></td>
+              </tr>
+            </table>
+            <div class="tech-chips" id="about-layer-list" style="margin-top: 14px;"></div>
+          </article>
+
+          <!-- 4. Teknologi yang Digunakan -->
+          <article class="card about-card">
+            <div class="about-card-header">
+              <div class="about-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <h2 class="about-card-title">Teknologi yang Digunakan</h2>
+            </div>
+            <p style="color: var(--color-text-secondary); margin-bottom: 10px;">
+              Dibangun dengan arsitektur web statis yang ringan sehingga tetap cepat dan kompatibel penuh dengan paket mandiri hasil ekspor QGIS2WEB:
+            </p>
+            <div class="tech-chips">
+              <span class="tech-chip">HTML5 Semantik</span>
+              <span class="tech-chip">CSS3 Modular &amp; Responsif</span>
+              <span class="tech-chip">JavaScript (ES5/ES6+)</span>
+              <span class="tech-chip">Leaflet.js v1.9.4</span>
+              <span class="tech-chip">QGIS &amp; QGIS2WEB</span>
+              <span class="tech-chip">Labelgun &amp; RBush</span>
+              <span class="tech-chip">Google Maps (Jalan &amp; Satelit)</span>
+              <span class="tech-chip">OpenStreetMap</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- 5. Manfaat bagi Masyarakat -->
+        <article class="card about-card" style="margin-top: 22px;">
+          <div class="about-card-header">
+            <div class="about-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h2 class="about-card-title">Manfaat Website bagi Masyarakat</h2>
+          </div>
+          <div class="about-grid" style="gap: 14px;">
+            <ul class="about-list">
+              <li><strong>Transparansi Informasi Wilayah:</strong> Masyarakat dapat mengenal batas desa, kode administrasi desa (Kemendagri/BPS), serta gambaran jumlah penduduk secara terbuka.</li>
+              <li><strong>Akses Mudah di Semua Perangkat:</strong> Desain antarmuka responsif memudahkan akses dari komputer kantor, laptop, tablet, hingga ponsel warga.</li>
+            </ul>
+            <ul class="about-list">
+              <li><strong>Pendukung Perencanaan &amp; Edukasi:</strong> Membantu pelajar, peneliti, perangkat desa, dan instansi kecamatan melihat konteks spasial desa-desa di Kecamatan Ajibarang.</li>
+              <li><strong>Siap Dikembangkan Lebih Lanjut:</strong> Struktur kode modular memudahkan penambahan layer fasilitas umum, jalan, atau potensi desa pada tahap pengembangan berikutnya.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6. Identitas Penyelenggara Wilayah -->
+        <article class="card developer-card" id="region-identity-card">
+          <div class="developer-profile">
+            <div class="brand-logo-wrap" style="width: 58px; height: 58px; padding: 6px;">
+              <img class="brand-logo" src="assets/img/logo-banyumas.png" alt="Logo Kabupaten Banyumas">
+            </div>
+            <div>
+              <span class="badge badge-primary" style="margin-bottom: 6px;">Portal Geospasial Wilayah</span>
+              <h2 style="font-size: 1.16rem; font-weight: 750; margin-bottom: 4px;" id="about-region-title">WebGIS Kecamatan Ajibarang, Kabupaten Banyumas</h2>
+              <p style="font-size: 0.92rem; color: var(--color-text-secondary); margin-bottom: 8px; max-width: 650px;" id="about-region-desc">
+                Sistem Informasi Geografis ini menyajikan data batas administrasi desa dan atribut wilayah Kecamatan Ajibarang, Provinsi Jawa Tengah secara terbuka dan mudah dipahami oleh masyarakat.
+              </p>
+              <div class="developer-meta-list">
+                <span><strong>Kode Kecamatan:</strong> <span id="about-region-code">33.02.14</span></span>
+                <span><strong>Daerah:</strong> <span id="about-region-area">Kabupaten Banyumas, Jawa Tengah</span></span>
+                <span><strong>Motto:</strong> <em id="about-region-motto">Rarasing Rasa Wiwaraning Praja</em></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a class="btn btn-primary" href="peta.html">Jelajahi Peta</a>
+            <a class="btn btn-secondary" href="desa.html">Daftar Desa</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img class="footer-logo" src="assets/img/logo-banyumas.png" alt="Logo Kabupaten Banyumas">
+            <div>
+              <div class="footer-title">WebGIS Kecamatan Ajibarang</div>
+              <div style="font-size: 0.78rem; color: rgba(255,255,255,0.68);">Kabupaten Banyumas &middot; Provinsi Jawa Tengah</div>
+            </div>
+          </div>
+          <p class="footer-desc">
+            Sistem Informasi Geografis Kecamatan Ajibarang berbasis data peta asli hasil ekspor QGIS2WEB.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-heading">Menu Navigasi</div>
+          <ul class="footer-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="peta.html">Peta Wilayah</a></li>
+            <li><a href="desa.html">Daftar Desa</a></li>
+            <li><a href="tentang.html">Tentang Aplikasi</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Identitas Wilayah</div>
+          <div class="footer-meta">
+            <span>Kecamatan Ajibarang (Kode: 33.02.14)</span>
+            <span>Kabupaten Banyumas, Jawa Tengah</span>
+            <span>Motto: <em>Rarasing Rasa Wiwaraning Praja</em></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 WebGIS Kecamatan Ajibarang &middot; Powered by Leaflet &amp; QGIS2WEB</span>
+        <span>Halaman Dokumentasi &amp; Sumber Data GIS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Data QGIS2WEB Asli -->
+  <script src="qgis2web/layers/layers_manifest.js"></script>
+  <script src="qgis2web/data/DesaLesmana_1.js"></script>
+  <script src="qgis2web/data/DesaPancurendang_2.js"></script>
+  <script src="qgis2web/data/DesaAjibarangWetan_3.js"></script>
+  <script src="qgis2web/data/DesaSawangan_4.js"></script>
+  <script src="qgis2web/data/DesaPancasan_5.js"></script>
+
+  <!-- Script Aplikasi -->
+  <script src="js/site-config.js"></script>
+  <script src="js/gis-data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/about.js"></script>
+</body>
+</html>

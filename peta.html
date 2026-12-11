@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta Wilayah — WebGIS Kecamatan Ajibarang</title>
+  <meta name="description" content="Peta interaktif batas administrasi desa di Kecamatan Ajibarang, Kabupaten Banyumas, Provinsi Jawa Tengah berbasis ekspor QGIS2WEB.">
+  <link rel="icon" type="image/png" href="assets/img/logo-banyumas.png">
+
+  <!-- CSS QGIS2WEB (Leaflet & Controls) + Design System Modular -->
+  <link rel="stylesheet" href="qgis2web/css/leaflet.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/map.css">
+</head>
+<body class="map-page-body" data-page="peta">
+  <!-- Header / Navbar -->
+  <header class="site-header">
+    <div class="container navbar-inner">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-logo-wrap">
+          <img class="brand-logo" src="assets/img/logo-banyumas.png" alt="Logo Kabupaten Banyumas">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">WebGIS Kecamatan Ajibarang</span>
+          <span class="brand-subtitle">Kec. Ajibarang &middot; Kab. Banyumas</span>
+        </span>
+      </a>
+
+      <nav class="navbar-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="index.html" data-nav-page="beranda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Beranda</span>
+        </a>
+        <a class="nav-link" href="peta.html" data-nav-page="peta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>Peta Wilayah</span>
+        </a>
+        <a class="nav-link" href="desa.html" data-nav-page="desa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Daftar Desa</span>
+        </a>
+        <a class="nav-link" href="tentang.html" data-nav-page="tentang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Tentang</span>
+        </a>
+      </nav>
+
+      <button class="navbar-toggle" id="navbar-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav-drawer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+    <nav class="mobile-nav-list" aria-label="Navigasi seluler">
+      <a class="nav-link" href="index.html" data-nav-page="beranda">Beranda</a>
+      <a class="nav-link" href="peta.html" data-nav-page="peta">Peta Wilayah</a>
+      <a class="nav-link" href="desa.html" data-nav-page="desa">Daftar Desa</a>
+      <a class="nav-link" href="tentang.html" data-nav-page="tentang">Tentang</a>
+    </nav>
+  </div>
+
+  <!-- Workspace Peta Wilayah -->
+  <main class="map-workspace" id="map-workspace">
+    <section class="map-stage" aria-label="Peta interaktif Kecamatan Ajibarang">
+      <!-- Loading Indicator -->
+      <div class="map-loading-overlay" id="map-loading-overlay" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <div style="font-weight: 650; font-size: 0.92rem; color: var(--color-primary);">Memuat Peta &amp; Layer QGIS2WEB...</div>
+      </div>
+
+      <!-- Canvas Leaflet -->
+      <div id="map" role="application" aria-label="Peta wilayah Kecamatan Ajibarang"></div>
+
+      <!-- Top Floating Bar: Pencarian Desa & Kontrol Peta -->
+      <div class="map-top-bar">
+        <!-- Pencarian Desa -->
+        <div class="map-search-container" id="map-search-container">
+          <div class="map-search-box">
+            <svg class="map-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="text"
+              id="village-search-input"
+              class="map-search-input"
+              placeholder="Cari nama desa atau kode wilayah..."
+              autocomplete="off"
+              aria-label="Cari nama desa"
+              aria-autocomplete="list"
+              aria-controls="village-search-results"
+            >
+            <button type="button" id="village-search-clear" class="map-search-clear" aria-label="Hapus pencarian">&times;</button>
+          </div>
+          <div class="map-search-results" id="village-search-results" role="listbox"></div>
+        </div>
+
+        <!-- Kontrol Aksi Peta -->
+        <div class="map-controls-cluster">
+          <div class="map-tool-group" role="group" aria-label="Kontrol tampilan peta">
+            <button type="button" class="map-tool-btn" id="btn-toggle-layers" title="Pengaturan Layer, Basemap & Legenda" aria-expanded="false" aria-controls="map-layers-drawer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span class="map-tool-label">Layer &amp; Legenda</span>
+            </button>
+            <button type="button" class="map-tool-btn" id="btn-zoom-in" title="Perbesar Peta (Zoom In)" aria-label="Perbesar peta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button type="button" class="map-tool-btn" id="btn-zoom-out" title="Perkecil Peta (Zoom Out)" aria-label="Perkecil peta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button type="button" class="map-tool-btn" id="btn-reset-map" title="Reset ke Tampilan Awal Kecamatan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span class="map-tool-label">Reset</span>
+            </button>
+            <button type="button" class="map-tool-btn" id="btn-fullscreen-map" title="Layar Penuh (Fullscreen)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Buka Kembali Panel Info (jika ditutup di desktop) -->
+      <button type="button" class="btn btn-secondary btn-sm reopen-info-btn" id="btn-reopen-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Panel Informasi</span>
+      </button>
+
+      <!-- Floating Panel: Layer Control, Basemap & Legenda -->
+      <aside class="map-layers-drawer" id="map-layers-drawer" aria-label="Pengaturan layer, basemap, dan legenda peta">
+        <div class="drawer-header">
+          <div class="drawer-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Layer, Basemap &amp; Legenda</span>
+          </div>
+          <button type="button" class="drawer-close-btn" id="btn-close-layers" aria-label="Tutup panel layer">&times;</button>
+        </div>
+        <div class="drawer-body">
+          <!-- Pilihan Basemap -->
+          <div>
+            <div class="drawer-section-title">Pilihan Basemap</div>
+            <div class="basemap-radio-list" id="basemap-radio-list"></div>
+          </div>
+
+          <!-- Pengaturan Layer QGIS2WEB -->
+          <div>
+            <div class="drawer-section-title">
+              <span>Layer Wilayah Desa</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-all-layers" style="padding: 2px 7px; font-size: 0.74rem;">Semua</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+              <label class="layer-check-item" style="background: var(--color-primary-soft); border-color: rgba(20,83,67,0.2);">
+                <span class="layer-check-left">
+                  <input type="checkbox" id="toggle-village-labels" checked>
+                  <span style="font-weight: 650; color: var(--color-primary);">Tampilkan Label Nama Desa</span>
+                </span>
+              </label>
+              <div class="opacity-control">
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Transparansi Poligon</span>
+                  <strong id="opacity-value-label" class="tabular-nums">88%</strong>
+                </div>
+                <input type="range" id="polygon-opacity-slider" min="25" max="100" value="88" aria-label="Transparansi poligon desa">
+              </div>
+            </div>
+            <div class="layer-toggle-list" id="layer-toggle-list"></div>
+          </div>
+
+          <!-- Legenda Peta -->
+          <div>
+            <div class="drawer-section-title">Legenda Peta</div>
+            <div class="legend-list" id="map-legend-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Status Koordinat di Kiri Bawah -->
+      <div class="map-status-bar">
+        <div class="map-coords-chip" id="map-coords-chip">Lat: -7.4258 | Lng: 109.1102 &middot; CRS84</div>
+      </div>
+    </section>
+
+    <!-- Panel Informasi Wilayah (Sidebar di Desktop, Bottom Sheet di Mobile) -->
+    <aside class="info-panel" id="info-panel" aria-label="Panel informasi wilayah desa">
+      <div class="sheet-drag-handle" id="sheet-drag-handle" role="button" tabindex="0" aria-label="Perluas atau perkecil panel informasi">
+        <span class="sheet-drag-pill"></span>
+      </div>
+
+      <div class="info-panel-header">
+        <div class="info-panel-heading-wrap">
+          <span class="color-dot" id="info-panel-dot" style="display: none;"></span>
+          <div style="min-width: 0;">
+            <h1 class="info-panel-title" id="info-panel-title">Informasi Wilayah</h1>
+            <div class="info-panel-subtitle" id="info-panel-subtitle">Kecamatan Ajibarang, Kabupaten Banyumas</div>
+          </div>
+        </div>
+        <div class="info-panel-actions">
+          <button type="button" class="icon-btn" id="btn-panel-zoom" title="Zoom ke desa terpilih" style="display: none;" aria-label="Zoom ke desa terpilih">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-panel-close" title="Tutup / Reset pilihan" aria-label="Tutup panel informasi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="info-panel-body" id="info-panel-body">
+        <!-- Diisi dinamis oleh js/map-engine.js -->
+      </div>
+    </aside>
+  </main>
+
+  <!-- Script Peta QGIS2WEB Asli (Tanpa Modifikasi Data) -->
+  <script src="qgis2web/js/leaflet.js"></script>
+  <script src="qgis2web/js/Autolinker.min.js"></script>
+  <script src="qgis2web/js/rbush.min.js"></script>
+  <script src="qgis2web/js/labelgun.min.js"></script>
+  <script src="qgis2web/js/labels.js"></script>
+  <script src="qgis2web/layers/layers_manifest.js"></script>
+  <script src="qgis2web/data/DesaLesmana_1.js"></script>
+  <script src="qgis2web/data/DesaPancurendang_2.js"></script>
+  <script src="qgis2web/data/DesaAjibarangWetan_3.js"></script>
+  <script src="qgis2web/data/DesaSawangan_4.js"></script>
+  <script src="qgis2web/data/DesaPancasan_5.js"></script>
+
+  <!-- Script Aplikasi WebGIS -->
+  <script src="js/site-config.js"></script>
+  <script src="js/gis-data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/map-engine.js"></script>
+</body>
+</html>

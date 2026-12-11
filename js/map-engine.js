@@ -1,0 +1,996 @@
+/* ==========================================================================
+   WebGIS Kecamatan Ajibarang - Interactive Map Engine (Leaflet + QGIS2WEB)
+   Mengintegrasikan seluruh layer GeoJSON asli QGIS2WEB, simbologi,
+   pencarian desa, highlight wilayah, panel informasi, basemap & legenda.
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  var WebGIS = (global.WebGIS = global.WebGIS || {});
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var GIS = WebGIS.GISData;
+    var UI = WebGIS.UI;
+
+    if (!GIS || typeof L === 'undefined') {
+      if (UI) {
+        UI.showToast({
+          type: 'error',
+          title: 'Gagal Memuat Peta',
+          message: 'Komponen Leaflet atau data QGIS2WEB tidak ditemukan.'
+        });
+      }
+      return;
+    }
+
+    var villages = GIS.getVillages();
+    if (!villages.length) {
+      if (UI) {
+        UI.showToast({
+          type: 'error',
+          title: 'Data GeoJSON Kosong',
+          message: 'File data desa dari QGIS2WEB belum termuat.'
+        });
+      }
+      return;
+    }
+
+    /* ---------- State Peta ---------- */
+    var polygonOpacity = 0.88;
+    var labelsVisible = true;
+    var selectedKey = null;
+    var activeBasemapId = 'google_maps';
+    var tileErrorToastShown = false;
+    var layerEntriesByKey = {};
+    var allVectorLayers = [];
+    var searchHighlightIndex = -1;
+    var currentSearchMatches = [];
+
+    /* ---------- Inisialisasi Leaflet Map ---------- */
+    var map = L.map('map', {
+      zoomControl: false,
+      maxZoom: 22,
+      minZoom: 10
+    });
+
+    /* Ekspos global window.map untuk kompatibilitas qgis2web/js/labels.js */
+    global.map = map;
+
+    map.fitBounds(GIS.DEFAULT_BOUNDS);
+
+    map.attributionControl.setPrefix(
+      '<a href="https://github.com/qgis2web/qgis2web" target="_blank" rel="noopener">qgis2web</a> &middot; <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> &middot; <a href="https://qgis.org" target="_blank" rel="noopener">QGIS</a> &middot; Data GIS Kec. Ajibarang'
+    );
+
+    L.control.scale({
+      metric: true,
+      imperial: false,
+      position: 'bottomleft'
+    }).addTo(map);
+
+    /* ---------- Basemap Layers ---------- */
+    map.createPane('pane_Basemap_0');
+    map.getPane('pane_Basemap_0').style.zIndex = 200;
+
+    var basemapCatalog = [
+      {
+        id: 'google_maps',
+        label: 'Google Maps',
+        createLayer: function () {
+          return L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            pane: 'pane_Basemap_0',
+            attribution: '&copy; Google Maps',
+            minZoom: 1,
+            maxZoom: 22
+          });
+        }
+      },
+      {
+        id: 'google_hybrid',
+        label: 'Google Satellite',
+        createLayer: function () {
+          return L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+            pane: 'pane_Basemap_0',
+            attribution: '&copy; Google Satellite',
+            minZoom: 1,
+            maxZoom: 22
+          });
+        }
+      },
+      {
+        id: 'osm',
+        label: 'OpenStreetMap',
+        createLayer: function () {
+          return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_Basemap_0',
+            attribution: '&copy; OpenStreetMap contributors',
+            minZoom: 1,
+            maxZoom: 19
+          });
+        }
+      },
+      {
+        id: 'none',
+        label: 'Kanvas Polos (Tanpa Basemap)',
+        createLayer: function () {
+          return null;
+        }
+      }
+    ];
+
+    var currentBasemapLayer = null;
+    var tileErrorCount = 0;
+
+    function switchBasemap(basemapId) {
+      var chosen = null;
+      for (var i = 0; i < basemapCatalog.length; i++) {
+        if (basemapCatalog[i].id === basemapId) {
+          chosen = basemapCatalog[i];
+          break;
+        }
+      }
+      if (!chosen) return;
+
+      if (currentBasemapLayer && map.hasLayer(currentBasemapLayer)) {
+        map.removeLayer(currentBasemapLayer);
+      }
+
+      activeBasemapId = chosen.id;
+      tileErrorCount = 0;
+      currentBasemapLayer = chosen.createLayer();
+
+      if (currentBasemapLayer) {
+        currentBasemapLayer.on('tileerror', function () {
+          tileErrorCount += 1;
+          if (tileErrorCount >= 4 && !tileErrorToastShown && UI) {
+            tileErrorToastShown = true;
+            UI.showToast({
+              type: 'warning',
+              title: 'Basemap Tidak Dapat Dimuat',
+              message: 'Koneksi ke server peta latar terganggu. Layer wilayah desa dari data QGIS2WEB tetap aktif dan dapat digunakan.'
+            });
+          }
+        });
+        currentBasemapLayer.addTo(map);
+      }
+    }
+
+    /* ---------- Style Helpers untuk Polygon Desa ---------- */
+    function getDefaultFeatureStyle(village) {
+      return {
+        pane: village.paneName,
+        opacity: 1,
+        color: village.strokeColor,
+        dashArray: '',
+        lineCap: 'butt',
+        lineJoin: 'miter',
+        weight: 1.3,
+        fill: true,
+        fillOpacity: polygonOpacity,
+        fillColor: village.fillColor,
+        interactive: true
+      };
+    }
+
+    function getHoverFeatureStyle(village) {
+      return {
+        pane: village.paneName,
+        opacity: 1,
+        color: '#145343',
+        dashArray: '',
+        weight: 2.6,
+        fill: true,
+        fillOpacity: Math.min(1, polygonOpacity + 0.08),
+        fillColor: village.fillColor
+      };
+    }
+
+    function getSelectedFeatureStyle(village) {
+      return {
+        pane: village.paneName,
+        opacity: 1,
+        color: '#145343',
+        dashArray: '',
+        weight: 3.4,
+        fill: true,
+        fillOpacity: 0.92,
+        fillColor: '#facc15'
+      };
+    }
+
+    function buildPopupHtml(village) {
+      var pendText = village.jmlPend !== null ? GIS.formatNumber(village.jmlPend) + ' jiwa' : 'Tidak tersedia';
+      var luasAttr = village.luasWil !== null ? GIS.formatNumber(village.luasWil) : '-';
+      var areaKm2 = GIS.formatDecimal(village.areaKm2, 2) + ' km&sup2;';
+
+      return (
+        '<div class="gis-popup-card">' +
+          '<div class="gis-popup-header">' +
+            '<span class="color-dot" style="background:' + GIS.escapeHtml(village.hexColor) + '; width: 14px; height: 14px;"></span>' +
+            '<div>' +
+              '<h3 class="gis-popup-title">' + GIS.escapeHtml(village.nama) + '</h3>' +
+              '<div class="gis-popup-sub">Kec. ' + GIS.escapeHtml(village.kecamata) + ' &middot; Kode ' + GIS.escapeHtml(village.kodeKd) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="gis-popup-grid">' +
+            '<div class="gis-popup-stat">' +
+              '<div class="gis-popup-stat-label">Jumlah Penduduk</div>' +
+              '<div class="gis-popup-stat-val tabular-nums">' + pendText + '</div>' +
+            '</div>' +
+            '<div class="gis-popup-stat">' +
+              '<div class="gis-popup-stat-label">Luas (Poligon / Atribut)</div>' +
+              '<div class="gis-popup-stat-val tabular-nums">' + areaKm2 + ' <span style="font-weight:500;font-size:0.74rem;color:#6b8079;">(' + luasAttr + ')</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="gis-popup-btn" data-popup-focus="' + GIS.escapeHtml(village.key) + '">Lihat Detail di Panel Informasi</button>' +
+        '</div>'
+      );
+    }
+
+    /* ---------- Bangun Semua Layer GeoJSON QGIS2WEB ---------- */
+    for (var i = villages.length - 1; i >= 0; i--) {
+      (function (village) {
+        map.createPane(village.paneName);
+        map.getPane(village.paneName).style.zIndex = village.zIndex;
+        map.getPane(village.paneName).style['mix-blend-mode'] = 'normal';
+
+        var geoLayer = L.geoJson(village.geojson, {
+          attribution: '',
+          interactive: true,
+          dataVar: 'json_' + village.key,
+          layerName: village.layerName,
+          pane: village.paneName,
+          style: function () {
+            return selectedKey === village.key
+              ? getSelectedFeatureStyle(village)
+              : getDefaultFeatureStyle(village);
+          },
+          onEachFeature: function (feature, subLayer) {
+            subLayer.bindPopup(buildPopupHtml(village), {
+              maxWidth: 340,
+              autoPanPadding: [24, 24]
+            });
+
+            subLayer.on({
+              mouseover: function () {
+                if (selectedKey !== village.key) {
+                  subLayer.setStyle(getHoverFeatureStyle(village));
+                }
+              },
+              mouseout: function () {
+                if (selectedKey !== village.key) {
+                  subLayer.setStyle(getDefaultFeatureStyle(village));
+                }
+              },
+              click: function () {
+                selectVillage(village.key, { zoom: false, openPopup: false });
+              }
+            });
+
+            var labelText = village.kelDesa || village.nama;
+            if (labelText) {
+              subLayer.bindTooltip(
+                '<div class="' + GIS.escapeHtml(village.tooltipClass) + ' village-map-label">' +
+                  GIS.escapeHtml(labelText) +
+                '</div>',
+                {
+                  permanent: true,
+                  direction: 'center',
+                  className: village.tooltipClass
+                }
+              );
+            }
+          }
+        });
+
+        geoLayer.addTo(map);
+        allVectorLayers.push(geoLayer);
+
+        layerEntriesByKey[village.key] = {
+          village: village,
+          layer: geoLayer,
+          visible: true
+        };
+      })(villages[i]);
+    }
+
+    /* Sinkronisasi Label Engine QGIS2WEB jika tersedia */
+    function refreshLabels() {
+      var visibleGeoLayers = [];
+      for (var k = 0; k < villages.length; k++) {
+        var entry = layerEntriesByKey[villages[k].key];
+        if (entry && entry.visible) {
+          entry.layer.eachLayer(function (subLayer) {
+            subLayer.added = true;
+            var tooltip = subLayer.getTooltip && subLayer.getTooltip();
+            if (tooltip && tooltip._container) {
+              tooltip._container.style.display = labelsVisible ? 'block' : 'none';
+              tooltip._container.style.opacity = labelsVisible ? '1' : '0';
+            }
+          });
+          visibleGeoLayers.push(entry.layer);
+        }
+      }
+
+      if (labelsVisible && typeof global.resetLabels === 'function') {
+        try {
+          global.resetLabels(visibleGeoLayers);
+          /* Pastikan semua 5 label desa tetap terlihat jelas pada skala kecamatan */
+          for (var m = 0; m < visibleGeoLayers.length; m++) {
+            visibleGeoLayers[m].eachLayer(function (subLayer) {
+              var tt = subLayer.getTooltip && subLayer.getTooltip();
+              if (tt && tt._container) {
+                tt._container.style.opacity = '1';
+                tt._container.style.display = 'block';
+              }
+            });
+          }
+        } catch (err) {
+          /* Fallback aman jika labelgun tidak aktif */
+        }
+      }
+    }
+
+    map.on('zoomend layeradd layerremove', refreshLabels);
+    refreshLabels();
+
+    /* Aktifkan Basemap awal */
+    switchBasemap(activeBasemapId);
+
+    /* ---------- Panel Informasi Wilayah ---------- */
+    var infoPanel = document.getElementById('info-panel');
+    var infoPanelTitle = document.getElementById('info-panel-title');
+    var infoPanelSubtitle = document.getElementById('info-panel-subtitle');
+    var infoPanelDot = document.getElementById('info-panel-dot');
+    var infoPanelBody = document.getElementById('info-panel-body');
+    var btnPanelZoom = document.getElementById('btn-panel-zoom');
+    var btnPanelClose = document.getElementById('btn-panel-close');
+    var btnReopenInfo = document.getElementById('btn-reopen-info');
+    var sheetDragHandle = document.getElementById('sheet-drag-handle');
+
+    function isMobileViewport() {
+      return window.innerWidth < 960;
+    }
+
+    function openInfoPanel() {
+      if (!infoPanel) return;
+      if (isMobileViewport()) {
+        infoPanel.classList.add('is-sheet-open');
+      } else {
+        infoPanel.classList.remove('is-collapsed');
+        if (btnReopenInfo) btnReopenInfo.classList.remove('is-visible');
+        setTimeout(function () {
+          map.invalidateSize();
+        }, 50);
+      }
+    }
+
+    function renderEmptyInfoPanel() {
+      if (infoPanelTitle) infoPanelTitle.textContent = 'Informasi Wilayah';
+      if (infoPanelSubtitle) infoPanelSubtitle.textContent = 'Kecamatan Ajibarang, Kabupaten Banyumas';
+      if (infoPanelDot) infoPanelDot.style.display = 'none';
+      if (btnPanelZoom) btnPanelZoom.style.display = 'none';
+
+      var chipsHtml = '';
+      var alphaList = GIS.getVillagesAlphabetical();
+      for (var i = 0; i < alphaList.length; i++) {
+        var v = alphaList[i];
+        chipsHtml +=
+          '<button type="button" class="quick-village-pill" data-quick-village="' + GIS.escapeHtml(v.key) + '">' +
+            '<span class="color-dot" style="background:' + GIS.escapeHtml(v.hexColor) + ';"></span>' +
+            '<span>' + GIS.escapeHtml(v.kelDesa) + '</span>' +
+          '</button>';
+      }
+
+      infoPanelBody.innerHTML =
+        '<div class="info-empty-box">' +
+          '<div class="info-empty-icon">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+          '</div>' +
+          '<p class="info-empty-msg">Pilih salah satu wilayah desa pada peta untuk melihat informasi geografis.</p>' +
+          '<div style="font-size:0.76rem; color:var(--color-text-muted); margin-bottom:10px;">Atau pilih cepat desa berikut:</div>' +
+          '<div class="quick-village-pills">' + chipsHtml + '</div>' +
+        '</div>';
+    }
+
+    function renderSelectedInfoPanel(village) {
+      if (infoPanelTitle) infoPanelTitle.textContent = village.nama;
+      if (infoPanelSubtitle) {
+        infoPanelSubtitle.textContent =
+          'Kec. ' + village.kecamata + ', Kab. ' + village.kabKota + ', ' + village.provinsi;
+      }
+      if (infoPanelDot) {
+        infoPanelDot.style.display = 'inline-block';
+        infoPanelDot.style.background = village.hexColor;
+      }
+      if (btnPanelZoom) btnPanelZoom.style.display = 'inline-flex';
+
+      var pendDisplay = village.jmlPend !== null ? GIS.formatNumber(village.jmlPend) + ' jiwa' : 'Tidak tersedia';
+      var luasAttrDisplay = village.luasWil !== null ? GIS.formatNumber(village.luasWil) : 'Tidak tersedia';
+      var areaKm2Display = GIS.formatDecimal(village.areaKm2, 2) + ' km&sup2;';
+      var areaHaDisplay = GIS.formatDecimal(village.areaHa, 2) + ' ha';
+
+      infoPanelBody.innerHTML =
+        '<div class="info-kpi-grid">' +
+          '<div class="info-kpi-card">' +
+            '<div class="info-kpi-label">Jumlah Penduduk</div>' +
+            '<div class="info-kpi-value tabular-nums">' + pendDisplay + '</div>' +
+            '<div class="info-kpi-sub">Atribut GIS: JmlPend</div>' +
+          '</div>' +
+          '<div class="info-kpi-card">' +
+            '<div class="info-kpi-label">Luas Wilayah</div>' +
+            '<div class="info-kpi-value tabular-nums">' + areaKm2Display + '</div>' +
+            '<div class="info-kpi-sub tabular-nums">' + areaHaDisplay + ' &middot; LuasWil: ' + luasAttrDisplay + '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div>' +
+          '<div class="info-section-label">Identitas Administrasi</div>' +
+          '<table class="attr-table">' +
+            '<tr><th>Nama Wilayah</th><td>' + GIS.escapeHtml(village.nama) + '</td></tr>' +
+            '<tr><th>Desa / Kelurahan</th><td>' + GIS.escapeHtml(village.kelDesa) + ' (' + GIS.escapeHtml(village.jenisKd) + ')</td></tr>' +
+            '<tr><th>Kode Desa (kode_kd)</th><td class="tabular-nums"><code>' + GIS.escapeHtml(village.kodeKd) + '</code></td></tr>' +
+            '<tr><th>Kecamatan</th><td>' + GIS.escapeHtml(village.kecamata) + ' (<code>' + GIS.escapeHtml(village.kodeKec) + '</code>)</td></tr>' +
+            '<tr><th>Kabupaten / Provinsi</th><td>' + GIS.escapeHtml(village.kabKota) + ', ' + GIS.escapeHtml(village.provinsi) + '</td></tr>' +
+          '</table>' +
+        '</div>' +
+
+        '<div>' +
+          '<div class="info-section-label">Atribut GIS Lengkap (QGIS2WEB)</div>' +
+          '<table class="attr-table">' +
+            '<tr><th>FID</th><td class="tabular-nums">' + GIS.escapeHtml(village.fid) + '</td></tr>' +
+            '<tr><th>ori_name</th><td>' + GIS.escapeHtml(village.oriName) + '</td></tr>' +
+            '<tr><th>kode_kk / kode_pro</th><td class="tabular-nums">' + GIS.escapeHtml(village.kodeKk) + ' / ' + GIS.escapeHtml(village.kodePro) + '</td></tr>' +
+            '<tr><th>tipe_kd</th><td class="tabular-nums">' + GIS.escapeHtml(village.tipeKd) + '</td></tr>' +
+            '<tr><th>LuasWil (Atribut)</th><td class="tabular-nums">' + luasAttrDisplay + '</td></tr>' +
+            '<tr><th>JmlPend (Atribut)</th><td class="tabular-nums">' + (village.jmlPendRaw ? GIS.escapeHtml(village.jmlPendRaw) : '-') + '</td></tr>' +
+            '<tr><th>Sistem Koordinat</th><td>' + GIS.escapeHtml(village.crsName) + '</td></tr>' +
+            '<tr><th>Label Lengkap</th><td style="font-size:0.8rem;">' + GIS.escapeHtml(village.labelFull) + '</td></tr>' +
+          '</table>' +
+        '</div>' +
+
+        '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">' +
+          '<button type="button" class="btn btn-primary btn-sm" id="btn-info-zoom-fit" style="flex:1 1 130px;">Zoom ke Wilayah</button>' +
+          '<a class="btn btn-secondary btn-sm" href="desa.html" style="flex:1 1 130px;">Lihat Daftar Desa</a>' +
+        '</div>';
+
+      var zoomBtn = document.getElementById('btn-info-zoom-fit');
+      if (zoomBtn) {
+        zoomBtn.addEventListener('click', function () {
+          zoomToVillage(village.key);
+        });
+      }
+    }
+
+    function clearSelection() {
+      if (selectedKey && layerEntriesByKey[selectedKey]) {
+        var prev = layerEntriesByKey[selectedKey];
+        prev.layer.eachLayer(function (subLayer) {
+          subLayer.setStyle(getDefaultFeatureStyle(prev.village));
+          subLayer.closePopup();
+        });
+      }
+      selectedKey = null;
+      renderEmptyInfoPanel();
+      if (UI) UI.setQueryParam('desa', null);
+    }
+
+    function zoomToVillage(key) {
+      var entry = layerEntriesByKey[key];
+      if (!entry) return;
+
+      /* Pastikan layer aktif sebelum zoom */
+      if (!entry.visible) {
+        setLayerVisibility(key, true);
+      }
+
+      var bounds = entry.layer.getBounds();
+      if (bounds && bounds.isValid()) {
+        map.flyToBounds(bounds, {
+          paddingTopLeft: [36, 68],
+          paddingBottomRight: isMobileViewport() ? [36, 230] : [36, 36],
+          maxZoom: 15,
+          duration: 0.65
+        });
+      }
+    }
+
+    function selectVillage(key, options) {
+      var opts = options || {};
+      var entry = layerEntriesByKey[key];
+      if (!entry) return;
+
+      /* Kembalikan highlight desa sebelumnya */
+      if (selectedKey && selectedKey !== key && layerEntriesByKey[selectedKey]) {
+        var prev = layerEntriesByKey[selectedKey];
+        prev.layer.eachLayer(function (subLayer) {
+          subLayer.setStyle(getDefaultFeatureStyle(prev.village));
+          subLayer.closePopup();
+        });
+      }
+
+      if (!entry.visible) {
+        setLayerVisibility(key, true);
+      }
+
+      selectedKey = key;
+
+      var shouldOpenPopup =
+        typeof opts.openPopup === 'boolean' ? opts.openPopup : !isMobileViewport();
+
+      entry.layer.eachLayer(function (subLayer) {
+        subLayer.setStyle(getSelectedFeatureStyle(entry.village));
+        if (subLayer.bringToFront) subLayer.bringToFront();
+        if (shouldOpenPopup) {
+          subLayer.openPopup();
+        }
+      });
+
+      if (opts.zoom) {
+        zoomToVillage(key);
+      }
+
+      renderSelectedInfoPanel(entry.village);
+      openInfoPanel();
+
+      if (UI) {
+        UI.setQueryParam('desa', entry.village.kodeKd);
+      }
+    }
+
+    /* Delegasi klik dari quick-pill atau tombol di dalam popup Leaflet */
+    document.addEventListener('click', function (e) {
+      var quickBtn = e.target.closest('[data-quick-village]');
+      if (quickBtn) {
+        selectVillage(quickBtn.getAttribute('data-quick-village'), { zoom: true, openPopup: true });
+        return;
+      }
+      var popupBtn = e.target.closest('[data-popup-focus]');
+      if (popupBtn) {
+        var k = popupBtn.getAttribute('data-popup-focus');
+        selectVillage(k, { zoom: true, openPopup: false });
+        openInfoPanel();
+      }
+    });
+
+    if (btnPanelZoom) {
+      btnPanelZoom.addEventListener('click', function () {
+        if (selectedKey) zoomToVillage(selectedKey);
+      });
+    }
+
+    if (btnPanelClose) {
+      btnPanelClose.addEventListener('click', function () {
+        if (isMobileViewport()) {
+          if (infoPanel.classList.contains('is-sheet-open')) {
+            infoPanel.classList.remove('is-sheet-open');
+          } else {
+            clearSelection();
+          }
+        } else {
+          if (selectedKey) {
+            clearSelection();
+          } else {
+            infoPanel.classList.add('is-collapsed');
+            if (btnReopenInfo) btnReopenInfo.classList.add('is-visible');
+            setTimeout(function () {
+              map.invalidateSize();
+            }, 50);
+          }
+        }
+      });
+    }
+
+    if (btnReopenInfo) {
+      btnReopenInfo.addEventListener('click', function () {
+        openInfoPanel();
+      });
+    }
+
+    if (sheetDragHandle) {
+      sheetDragHandle.addEventListener('click', function () {
+        infoPanel.classList.toggle('is-sheet-open');
+      });
+      sheetDragHandle.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          infoPanel.classList.toggle('is-sheet-open');
+        }
+      });
+    }
+
+    renderEmptyInfoPanel();
+
+    /* ---------- Layer Control, Basemap Switcher & Legenda ---------- */
+    var basemapListEl = document.getElementById('basemap-radio-list');
+    var layerToggleListEl = document.getElementById('layer-toggle-list');
+    var legendListEl = document.getElementById('map-legend-list');
+    var layersDrawer = document.getElementById('map-layers-drawer');
+    var btnToggleLayers = document.getElementById('btn-toggle-layers');
+    var btnCloseLayers = document.getElementById('btn-close-layers');
+    var btnToggleAllLayers = document.getElementById('btn-toggle-all-layers');
+    var labelsCheckbox = document.getElementById('toggle-village-labels');
+    var opacitySlider = document.getElementById('polygon-opacity-slider');
+    var opacityValueLabel = document.getElementById('opacity-value-label');
+
+    function renderBasemapControls() {
+      if (!basemapListEl) return;
+      var html = '';
+      for (var i = 0; i < basemapCatalog.length; i++) {
+        var bm = basemapCatalog[i];
+        html +=
+          '<label class="basemap-radio-item">' +
+            '<span>' + GIS.escapeHtml(bm.label) + '</span>' +
+            '<input type="radio" name="basemap-choice" value="' + GIS.escapeHtml(bm.id) + '"' + (bm.id === activeBasemapId ? ' checked' : '') + '>' +
+          '</label>';
+      }
+      basemapListEl.innerHTML = html;
+
+      basemapListEl.addEventListener('change', function (e) {
+        if (e.target && e.target.name === 'basemap-choice') {
+          switchBasemap(e.target.value);
+        }
+      });
+    }
+
+    function renderLayerAndLegendControls() {
+      if (!layerToggleListEl || !legendListEl) return;
+
+      var layerHtml = '';
+      var legendHtml = '';
+      for (var i = 0; i < villages.length; i++) {
+        var v = villages[i];
+        var entry = layerEntriesByKey[v.key];
+        var isChecked = entry ? entry.visible : true;
+
+        layerHtml +=
+          '<label class="layer-check-item">' +
+            '<span class="layer-check-left">' +
+              '<input type="checkbox" data-layer-toggle="' + GIS.escapeHtml(v.key) + '"' + (isChecked ? ' checked' : '') + '>' +
+              '<img class="legend-img-icon" src="' + GIS.escapeHtml(v.legendImg) + '" alt="">' +
+              '<span>' + GIS.escapeHtml(v.nama) + '</span>' +
+            '</span>' +
+            '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.escapeHtml(v.kodeKd.split('.').pop()) + '</span>' +
+          '</label>';
+
+        legendHtml +=
+          '<div class="legend-item' + (isChecked ? '' : ' is-hidden-layer') + '" data-legend-item="' + GIS.escapeHtml(v.key) + '">' +
+            '<span class="legend-item-left">' +
+              '<span class="color-dot" style="background:' + GIS.escapeHtml(v.hexColor) + ';"></span>' +
+              '<span>' + GIS.escapeHtml(v.nama) + '</span>' +
+            '</span>' +
+            '<span style="font-size:0.74rem; color:var(--color-text-muted);">Poligon Desa</span>' +
+          '</div>';
+      }
+
+      layerToggleListEl.innerHTML = layerHtml;
+      legendListEl.innerHTML = legendHtml;
+    }
+
+    function setLayerVisibility(key, visible) {
+      var entry = layerEntriesByKey[key];
+      if (!entry) return;
+      entry.visible = visible;
+
+      if (visible) {
+        if (!map.hasLayer(entry.layer)) {
+          entry.layer.addTo(map);
+        }
+      } else {
+        if (map.hasLayer(entry.layer)) {
+          map.removeLayer(entry.layer);
+        }
+        if (selectedKey === key) {
+          clearSelection();
+        }
+      }
+
+      var cb = layerToggleListEl ? layerToggleListEl.querySelector('[data-layer-toggle="' + key + '"]') : null;
+      if (cb) cb.checked = visible;
+
+      var leg = legendListEl ? legendListEl.querySelector('[data-legend-item="' + key + '"]') : null;
+      if (leg) leg.classList.toggle('is-hidden-layer', !visible);
+
+      refreshLabels();
+    }
+
+    if (layerToggleListEl) {
+      layerToggleListEl.addEventListener('change', function (e) {
+        var key = e.target && e.target.getAttribute('data-layer-toggle');
+        if (key) {
+          setLayerVisibility(key, e.target.checked);
+        }
+      });
+    }
+
+    if (btnToggleAllLayers) {
+      btnToggleAllLayers.addEventListener('click', function () {
+        var anyHidden = false;
+        for (var i = 0; i < villages.length; i++) {
+          if (!layerEntriesByKey[villages[i].key].visible) {
+            anyHidden = true;
+            break;
+          }
+        }
+        var targetState = anyHidden;
+        for (var j = 0; j < villages.length; j++) {
+          setLayerVisibility(villages[j].key, targetState);
+        }
+        btnToggleAllLayers.textContent = targetState ? 'Sembunyikan' : 'Semua';
+      });
+    }
+
+    if (labelsCheckbox) {
+      labelsCheckbox.addEventListener('change', function () {
+        labelsVisible = labelsCheckbox.checked;
+        refreshLabels();
+      });
+    }
+
+    if (opacitySlider) {
+      opacitySlider.addEventListener('input', function () {
+        var pct = Number(opacitySlider.value);
+        polygonOpacity = Math.max(0.2, Math.min(1, pct / 100));
+        if (opacityValueLabel) opacityValueLabel.textContent = pct + '%';
+
+        for (var i = 0; i < villages.length; i++) {
+          var v = villages[i];
+          var entry = layerEntriesByKey[v.key];
+          if (entry) {
+            entry.layer.eachLayer(function (subLayer) {
+              if (selectedKey === v.key) {
+                subLayer.setStyle(getSelectedFeatureStyle(v));
+              } else {
+                subLayer.setStyle(getDefaultFeatureStyle(v));
+              }
+            });
+          }
+        }
+      });
+    }
+
+    function setLayersDrawerOpen(open) {
+      if (!layersDrawer || !btnToggleLayers) return;
+      layersDrawer.classList.toggle('is-open', open);
+      btnToggleLayers.classList.toggle('is-active', open);
+      btnToggleLayers.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    if (btnToggleLayers) {
+      btnToggleLayers.addEventListener('click', function () {
+        setLayersDrawerOpen(!layersDrawer.classList.contains('is-open'));
+      });
+    }
+
+    if (btnCloseLayers) {
+      btnCloseLayers.addEventListener('click', function () {
+        setLayersDrawerOpen(false);
+      });
+    }
+
+    renderBasemapControls();
+    renderLayerAndLegendControls();
+
+    /* ---------- Pencarian Desa ---------- */
+    var searchInput = document.getElementById('village-search-input');
+    var searchResults = document.getElementById('village-search-results');
+    var searchClear = document.getElementById('village-search-clear');
+    var searchContainer = document.getElementById('map-search-container');
+
+    function renderSearchDropdown(queryText) {
+      if (!searchResults) return;
+      var q = (queryText || '').trim().toLowerCase();
+      var alpha = GIS.getVillagesAlphabetical();
+
+      currentSearchMatches = alpha.filter(function (v) {
+        if (!q) return true;
+        return (
+          v.nama.toLowerCase().indexOf(q) !== -1 ||
+          v.kelDesa.toLowerCase().indexOf(q) !== -1 ||
+          v.kodeKd.toLowerCase().indexOf(q) !== -1
+        );
+      });
+
+      searchHighlightIndex = -1;
+
+      if (!currentSearchMatches.length) {
+        searchResults.innerHTML =
+          '<div class="search-empty">' +
+            'Desa "<strong>' + GIS.escapeHtml(queryText) + '</strong>" tidak ditemukan pada data peta Kecamatan Ajibarang.' +
+          '</div>';
+        searchResults.classList.add('is-open');
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < currentSearchMatches.length; i++) {
+        var v = currentSearchMatches[i];
+        var pendTxt = v.jmlPend !== null ? GIS.formatNumber(v.jmlPend) + ' jiwa' : '-';
+        html +=
+          '<button type="button" class="search-result-item" role="option" data-search-pick="' + GIS.escapeHtml(v.key) + '">' +
+            '<span class="search-result-left">' +
+              '<span class="color-dot" style="background:' + GIS.escapeHtml(v.hexColor) + ';"></span>' +
+              '<span>' +
+                '<div class="search-result-name">' + GIS.escapeHtml(v.nama) + '</div>' +
+                '<div class="search-result-sub">Kode ' + GIS.escapeHtml(v.kodeKd) + ' &middot; ' + pendTxt + '</div>' +
+              '</span>' +
+            '</span>' +
+            '<span style="font-size:0.78rem; font-weight:650; color:var(--color-primary);">Zoom &rarr;</span>' +
+          '</button>';
+      }
+      searchResults.innerHTML = html;
+      searchResults.classList.add('is-open');
+    }
+
+    function pickSearchVillage(key) {
+      var v = GIS.findVillage(key);
+      if (!v) return;
+      if (searchInput) searchInput.value = v.nama;
+      if (searchClear) searchClear.classList.add('is-visible');
+      if (searchResults) searchResults.classList.remove('is-open');
+      selectVillage(v.key, { zoom: true, openPopup: !isMobileViewport() });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('focus', function () {
+        renderSearchDropdown(searchInput.value);
+      });
+
+      searchInput.addEventListener('input', function () {
+        if (searchClear) {
+          searchClear.classList.toggle('is-visible', searchInput.value.length > 0);
+        }
+        renderSearchDropdown(searchInput.value);
+      });
+
+      searchInput.addEventListener('keydown', function (e) {
+        if (!searchResults.classList.contains('is-open')) return;
+        var items = searchResults.querySelectorAll('.search-result-item');
+        if (!items.length) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          searchHighlightIndex = (searchHighlightIndex + 1) % items.length;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          searchHighlightIndex = searchHighlightIndex <= 0 ? items.length - 1 : searchHighlightIndex - 1;
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          var targetIdx = searchHighlightIndex >= 0 ? searchHighlightIndex : 0;
+          var key = items[targetIdx].getAttribute('data-search-pick');
+          if (key) pickSearchVillage(key);
+          return;
+        } else if (e.key === 'Escape') {
+          searchResults.classList.remove('is-open');
+          return;
+        } else {
+          return;
+        }
+
+        for (var idx = 0; idx < items.length; idx++) {
+          items[idx].classList.toggle('is-highlighted', idx === searchHighlightIndex);
+        }
+      });
+    }
+
+    if (searchResults) {
+      searchResults.addEventListener('click', function (e) {
+        var item = e.target.closest('[data-search-pick]');
+        if (item) {
+          pickSearchVillage(item.getAttribute('data-search-pick'));
+        }
+      });
+    }
+
+    if (searchClear) {
+      searchClear.addEventListener('click', function () {
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        searchClear.classList.remove('is-visible');
+        renderSearchDropdown('');
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      if (searchContainer && !searchContainer.contains(e.target) && searchResults) {
+        searchResults.classList.remove('is-open');
+      }
+    });
+
+    /* ---------- Kontrol Zoom, Reset Peta, Fullscreen & Koordinat ---------- */
+    var btnZoomIn = document.getElementById('btn-zoom-in');
+    var btnZoomOut = document.getElementById('btn-zoom-out');
+    var btnResetMap = document.getElementById('btn-reset-map');
+    var btnFullscreen = document.getElementById('btn-fullscreen-map');
+    var mapWorkspace = document.getElementById('map-workspace');
+    var coordsChip = document.getElementById('map-coords-chip');
+
+    if (btnZoomIn) {
+      btnZoomIn.addEventListener('click', function () {
+        map.zoomIn();
+      });
+    }
+
+    if (btnZoomOut) {
+      btnZoomOut.addEventListener('click', function () {
+        map.zoomOut();
+      });
+    }
+
+    if (btnResetMap) {
+      btnResetMap.addEventListener('click', function () {
+        clearSelection();
+        map.flyToBounds(GIS.DEFAULT_BOUNDS, { padding: [24, 24], duration: 0.6 });
+        if (searchInput) searchInput.value = '';
+        if (searchClear) searchClear.classList.remove('is-visible');
+      });
+    }
+
+    if (btnFullscreen && mapWorkspace) {
+      btnFullscreen.addEventListener('click', function () {
+        var docEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!docEl) {
+          if (mapWorkspace.requestFullscreen) {
+            mapWorkspace.requestFullscreen().catch(function () {
+              mapWorkspace.classList.toggle('is-pseudo-fullscreen');
+              map.invalidateSize();
+            });
+          } else {
+            mapWorkspace.classList.toggle('is-pseudo-fullscreen');
+            map.invalidateSize();
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', function () {
+        btnFullscreen.classList.toggle('is-active', Boolean(document.fullscreenElement));
+        setTimeout(function () {
+          map.invalidateSize();
+        }, 120);
+      });
+    }
+
+    if (coordsChip) {
+      map.on('mousemove', function (e) {
+        coordsChip.textContent =
+          'Lat: ' + e.latlng.lat.toFixed(5) + ' | Lng: ' + e.latlng.lng.toFixed(5) + ' · CRS84';
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      map.invalidateSize();
+    });
+
+    /* ---------- Deep Link dari Daftar Desa / Beranda (?desa=...) ---------- */
+    var requestedDesa = UI ? UI.getQueryParam('desa') : null;
+    if (requestedDesa) {
+      var matchedVillage = GIS.findVillage(requestedDesa);
+      if (matchedVillage) {
+        setTimeout(function () {
+          selectVillage(matchedVillage.key, { zoom: true, openPopup: !isMobileViewport() });
+          if (searchInput) searchInput.value = matchedVillage.nama;
+          if (searchClear) searchClear.classList.add('is-visible');
+        }, 180);
+      } else if (UI) {
+        UI.showToast({
+          type: 'warning',
+          title: 'Wilayah Tidak Ditemukan',
+          message: 'Parameter desa "' + requestedDesa + '" tidak tersedia dalam data QGIS2WEB.'
+        });
+      }
+    }
+
+    /* Sembunyikan loading indicator setelah peta siap */
+    var loadingOverlay = document.getElementById('map-loading-overlay');
+    if (loadingOverlay) {
+      setTimeout(function () {
+        loadingOverlay.classList.add('is-hidden');
+      }, 220);
+    }
+  });
+})(window);
