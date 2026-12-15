@@ -788,9 +788,16 @@
 }
 
 .leaflet-container img,
-.leaflet-container svg {
+.leaflet-container svg,
+.leaflet-container canvas {
   max-width: none !important;
   max-height: none !important;
+}
+
+/* Layer overlay Canvas (Point Desa) tidak boleh menghalangi klik & hover poligon desa di bawahnya */
+.leaflet-container canvas,
+.leaflet-pane > canvas {
+  pointer-events: none !important;
 }
 
 .leaflet-tooltip {
@@ -806,11 +813,10 @@
 }
 
 .village-map-label,
-.css_DesaLesmana_1,
-.css_DesaPancurendang_2,
-.css_DesaAjibarangWetan_3,
-.css_DesaSawangan_4,
-.css_DesaPancasan_5 {
+.css_DesaPancurendang_1,
+.css_DesaAjibarangWetan_2,
+.css_DesaSawangan_3,
+.css_DesaPancasan_4 {
   pointer-events: none !important;
   font-family: var(--font-sans) !important;
   font-size: 11px !important;

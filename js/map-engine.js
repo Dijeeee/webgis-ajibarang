@@ -1,7 +1,9 @@
 /* ==========================================================================
    WebGIS Kecamatan Ajibarang - Interactive Map Engine (Leaflet + QGIS2WEB)
-   Mengintegrasikan seluruh layer GeoJSON asli QGIS2WEB, simbologi,
-   pencarian desa, highlight wilayah, panel informasi, basemap & legenda.
+   Mengintegrasikan seluruh 9 layer GeoJSON asli QGIS2WEB terbaru:
+   - 1 Batas Kecamatan (KecamatanAjibarang_6)
+   - 4 Poligon Desa (Pancurendang, Ajibarang Wetan, Sawangan, Pancasan)
+   - 4 Layer Point/Permukiman Desa (dirender efisien dengan Canvas)
    ========================================================================== */
 
 (function (global) {
@@ -25,6 +27,9 @@
     }
 
     var villages = GIS.getVillages();
+    var pointLayersData = GIS.getPointLayers();
+    var boundaryData = GIS.getBoundaryLayer();
+
     if (!villages.length) {
       if (UI) {
         UI.showToast({
@@ -43,7 +48,8 @@
     var activeBasemapId = 'google_maps';
     var tileErrorToastShown = false;
     var layerEntriesByKey = {};
-    var allVectorLayers = [];
+    var pointEntriesByKey = {};
+    var boundaryEntry = null;
     var searchHighlightIndex = -1;
     var currentSearchMatches = [];
 
@@ -54,7 +60,6 @@
       minZoom: 10
     });
 
-    /* Ekspos global window.map untuk kompatibilitas qgis2web/js/labels.js */
     global.map = map;
 
     map.fitBounds(GIS.DEFAULT_BOUNDS);
@@ -179,10 +184,10 @@
         opacity: 1,
         color: '#145343',
         dashArray: '',
-        weight: 2.6,
+        weight: 2.4,
         fill: true,
-        fillOpacity: Math.min(1, polygonOpacity + 0.08),
-        fillColor: village.fillColor
+        fillOpacity: 0.95,
+        fillColor: 'rgba(255, 255, 0, 1.00)'
       };
     }
 
@@ -228,7 +233,7 @@
       );
     }
 
-    /* ---------- Bangun Semua Layer GeoJSON QGIS2WEB ---------- */
+    /* ---------- 1. Bangun 4 Layer Poligon Desa (SVG) ---------- */
     for (var i = villages.length - 1; i >= 0; i--) {
       (function (village) {
         map.createPane(village.paneName);
@@ -285,7 +290,6 @@
         });
 
         geoLayer.addTo(map);
-        allVectorLayers.push(geoLayer);
 
         layerEntriesByKey[village.key] = {
           village: village,
@@ -295,40 +299,77 @@
       })(villages[i]);
     }
 
-    /* Sinkronisasi Label Engine QGIS2WEB jika tersedia */
+    /* ---------- 2. Bangun 4 Layer Point / Permukiman Desa (Canvas Renderer) ---------- */
+    for (var pIdx = pointLayersData.length - 1; pIdx >= 0; pIdx--) {
+      (function (pt) {
+        map.createPane(pt.paneName);
+        map.getPane(pt.paneName).style.zIndex = pt.zIndex;
+        map.getPane(pt.paneName).style['mix-blend-mode'] = 'normal';
+
+        var canvasRenderer = L.canvas({ padding: 0.5, pane: pt.paneName });
+
+        var pointGeoLayer = L.geoJson(pt.geojson, {
+          renderer: canvasRenderer,
+          interactive: false,
+          pane: pt.paneName,
+          style: {
+            color: pt.strokeColor,
+            weight: 0.75,
+            opacity: 1,
+            fill: true,
+            fillColor: pt.fillColor,
+            fillOpacity: 0.88
+          }
+        });
+
+        pointGeoLayer.addTo(map);
+        pointEntriesByKey[pt.key] = {
+          meta: pt,
+          layer: pointGeoLayer,
+          visible: true
+        };
+      })(pointLayersData[pIdx]);
+    }
+
+    /* ---------- 3. Bangun Layer Batas Kecamatan Ajibarang (Dashed Merah) ---------- */
+    if (boundaryData && boundaryData.geojson) {
+      map.createPane(boundaryData.paneName);
+      map.getPane(boundaryData.paneName).style.zIndex = boundaryData.zIndex;
+      map.getPane(boundaryData.paneName).style['mix-blend-mode'] = 'normal';
+
+      var boundaryLayer = L.geoJson(boundaryData.geojson, {
+        pane: boundaryData.paneName,
+        interactive: false,
+        style: {
+          pane: boundaryData.paneName,
+          color: boundaryData.strokeColor,
+          weight: 2.2,
+          opacity: 1,
+          dashArray: '6, 4',
+          fill: false
+        }
+      });
+
+      boundaryLayer.addTo(map);
+      boundaryEntry = {
+        meta: boundaryData,
+        layer: boundaryLayer,
+        visible: true
+      };
+    }
+
+    /* Sinkronisasi Visibilitas Label Desa */
     function refreshLabels() {
-      var visibleGeoLayers = [];
       for (var k = 0; k < villages.length; k++) {
         var entry = layerEntriesByKey[villages[k].key];
-        if (entry && entry.visible) {
-          entry.layer.eachLayer(function (subLayer) {
-            subLayer.added = true;
-            var tooltip = subLayer.getTooltip && subLayer.getTooltip();
-            if (tooltip && tooltip._container) {
-              tooltip._container.style.display = labelsVisible ? 'block' : 'none';
-              tooltip._container.style.opacity = labelsVisible ? '1' : '0';
-            }
-          });
-          visibleGeoLayers.push(entry.layer);
-        }
-      }
-
-      if (labelsVisible && typeof global.resetLabels === 'function') {
-        try {
-          global.resetLabels(visibleGeoLayers);
-          /* Pastikan semua 5 label desa tetap terlihat jelas pada skala kecamatan */
-          for (var m = 0; m < visibleGeoLayers.length; m++) {
-            visibleGeoLayers[m].eachLayer(function (subLayer) {
-              var tt = subLayer.getTooltip && subLayer.getTooltip();
-              if (tt && tt._container) {
-                tt._container.style.opacity = '1';
-                tt._container.style.display = 'block';
-              }
-            });
+        if (!entry) continue;
+        entry.layer.eachLayer(function (subLayer) {
+          var tooltip = subLayer.getTooltip && subLayer.getTooltip();
+          if (tooltip && tooltip._container) {
+            tooltip._container.style.display = labelsVisible && entry.visible ? 'block' : 'none';
+            tooltip._container.style.opacity = labelsVisible && entry.visible ? '1' : '0';
           }
-        } catch (err) {
-          /* Fallback aman jika labelgun tidak aktif */
-        }
+        });
       }
     }
 
@@ -480,9 +521,8 @@
       var entry = layerEntriesByKey[key];
       if (!entry) return;
 
-      /* Pastikan layer aktif sebelum zoom */
       if (!entry.visible) {
-        setLayerVisibility(key, true);
+        setVillageLayerVisibility(key, true);
       }
 
       var bounds = entry.layer.getBounds();
@@ -501,7 +541,6 @@
       var entry = layerEntriesByKey[key];
       if (!entry) return;
 
-      /* Kembalikan highlight desa sebelumnya */
       if (selectedKey && selectedKey !== key && layerEntriesByKey[selectedKey]) {
         var prev = layerEntriesByKey[selectedKey];
         prev.layer.eachLayer(function (subLayer) {
@@ -511,7 +550,7 @@
       }
 
       if (!entry.visible) {
-        setLayerVisibility(key, true);
+        setVillageLayerVisibility(key, true);
       }
 
       selectedKey = key;
@@ -539,11 +578,10 @@
       }
     }
 
-    /* Delegasi klik dari quick-pill atau tombol di dalam popup Leaflet */
     document.addEventListener('click', function (e) {
       var quickBtn = e.target.closest('[data-quick-village]');
       if (quickBtn) {
-        selectVillage(quickBtn.getAttribute('data-quick-village'), { zoom: true, openPopup: true });
+        selectVillage(quickBtn.getAttribute('data-quick-village'), { zoom: true, openPopup: !isMobileViewport() });
         return;
       }
       var popupBtn = e.target.closest('[data-popup-focus]');
@@ -605,11 +643,14 @@
     /* ---------- Layer Control, Basemap Switcher & Legenda ---------- */
     var basemapListEl = document.getElementById('basemap-radio-list');
     var layerToggleListEl = document.getElementById('layer-toggle-list');
+    var pointLayerListEl = document.getElementById('point-layer-toggle-list');
+    var boundaryLayerListEl = document.getElementById('boundary-layer-toggle-list');
     var legendListEl = document.getElementById('map-legend-list');
     var layersDrawer = document.getElementById('map-layers-drawer');
     var btnToggleLayers = document.getElementById('btn-toggle-layers');
     var btnCloseLayers = document.getElementById('btn-close-layers');
     var btnToggleAllLayers = document.getElementById('btn-toggle-all-layers');
+    var btnToggleAllPoints = document.getElementById('btn-toggle-all-points');
     var labelsCheckbox = document.getElementById('toggle-village-labels');
     var opacitySlider = document.getElementById('polygon-opacity-slider');
     var opacityValueLabel = document.getElementById('opacity-value-label');
@@ -635,55 +676,111 @@
     }
 
     function renderLayerAndLegendControls() {
-      if (!layerToggleListEl || !legendListEl) return;
-
-      var layerHtml = '';
-      var legendHtml = '';
-      for (var i = 0; i < villages.length; i++) {
-        var v = villages[i];
-        var entry = layerEntriesByKey[v.key];
-        var isChecked = entry ? entry.visible : true;
-
-        layerHtml +=
+      /* 1. Batas Kecamatan */
+      if (boundaryLayerListEl && boundaryEntry) {
+        boundaryLayerListEl.innerHTML =
           '<label class="layer-check-item">' +
             '<span class="layer-check-left">' +
-              '<input type="checkbox" data-layer-toggle="' + GIS.escapeHtml(v.key) + '"' + (isChecked ? ' checked' : '') + '>' +
-              '<img class="legend-img-icon" src="' + GIS.escapeHtml(v.legendImg) + '" alt="">' +
-              '<span>' + GIS.escapeHtml(v.nama) + '</span>' +
+              '<input type="checkbox" id="toggle-boundary-layer"' + (boundaryEntry.visible ? ' checked' : '') + '>' +
+              '<img class="legend-img-icon" src="' + GIS.escapeHtml(boundaryData.legendImg) + '" alt="">' +
+              '<span>' + GIS.escapeHtml(boundaryData.displayLabel) + '</span>' +
             '</span>' +
-            '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.escapeHtml(v.kodeKd.split('.').pop()) + '</span>' +
+            '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.escapeHtml(boundaryData.kodeKec) + '</span>' +
           '</label>';
-
-        legendHtml +=
-          '<div class="legend-item' + (isChecked ? '' : ' is-hidden-layer') + '" data-legend-item="' + GIS.escapeHtml(v.key) + '">' +
-            '<span class="legend-item-left">' +
-              '<span class="color-dot" style="background:' + GIS.escapeHtml(v.hexColor) + ';"></span>' +
-              '<span>' + GIS.escapeHtml(v.nama) + '</span>' +
-            '</span>' +
-            '<span style="font-size:0.74rem; color:var(--color-text-muted);">Poligon Desa</span>' +
-          '</div>';
       }
 
-      layerToggleListEl.innerHTML = layerHtml;
-      legendListEl.innerHTML = legendHtml;
+      /* 2. 4 Layer Poligon Desa */
+      if (layerToggleListEl) {
+        var layerHtml = '';
+        for (var i = 0; i < villages.length; i++) {
+          var v = villages[i];
+          var entry = layerEntriesByKey[v.key];
+          var isChecked = entry ? entry.visible : true;
+
+          layerHtml +=
+            '<label class="layer-check-item">' +
+              '<span class="layer-check-left">' +
+                '<input type="checkbox" data-layer-toggle="' + GIS.escapeHtml(v.key) + '"' + (isChecked ? ' checked' : '') + '>' +
+                '<img class="legend-img-icon" src="' + GIS.escapeHtml(v.legendImg) + '" alt="">' +
+                '<span>' + GIS.escapeHtml(v.nama) + '</span>' +
+              '</span>' +
+              '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.escapeHtml(v.kodeKd.split('.').pop()) + '</span>' +
+            '</label>';
+        }
+        layerToggleListEl.innerHTML = layerHtml;
+      }
+
+      /* 3. 4 Layer Point Desa */
+      if (pointLayerListEl) {
+        var ptHtml = '';
+        for (var p = 0; p < pointLayersData.length; p++) {
+          var pt = pointLayersData[p];
+          var ptEntry = pointEntriesByKey[pt.key];
+          var ptChecked = ptEntry ? ptEntry.visible : true;
+          ptHtml +=
+            '<label class="layer-check-item">' +
+              '<span class="layer-check-left">' +
+                '<input type="checkbox" data-point-toggle="' + GIS.escapeHtml(pt.key) + '"' + (ptChecked ? ' checked' : '') + '>' +
+                '<img class="legend-img-icon" src="' + GIS.escapeHtml(pt.legendImg) + '" alt="">' +
+                '<span>' + GIS.escapeHtml(pt.displayLabel) + '</span>' +
+              '</span>' +
+              '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.formatNumber(pt.subPolygonCount) + '</span>' +
+            '</label>';
+        }
+        pointLayerListEl.innerHTML = ptHtml;
+      }
+
+      /* 4. Legenda Gabungan */
+      if (legendListEl) {
+        var legendHtml = '';
+        if (boundaryEntry) {
+          legendHtml +=
+            '<div class="legend-item' + (boundaryEntry.visible ? '' : ' is-hidden-layer') + '" data-legend-item="' + GIS.escapeHtml(boundaryData.key) + '">' +
+              '<span class="legend-item-left">' +
+                '<span class="color-dot" style="background:transparent; border:2px dashed #ff0000;"></span>' +
+                '<span>' + GIS.escapeHtml(boundaryData.displayLabel) + '</span>' +
+              '</span>' +
+              '<span style="font-size:0.74rem; color:var(--color-text-muted);">Batas Kec.</span>' +
+            '</div>';
+        }
+        for (var j = 0; j < villages.length; j++) {
+          var vg = villages[j];
+          var ve = layerEntriesByKey[vg.key];
+          legendHtml +=
+            '<div class="legend-item' + (ve && !ve.visible ? ' is-hidden-layer' : '') + '" data-legend-item="' + GIS.escapeHtml(vg.key) + '">' +
+              '<span class="legend-item-left">' +
+                '<span class="color-dot" style="background:' + GIS.escapeHtml(vg.hexColor) + ';"></span>' +
+                '<span>' + GIS.escapeHtml(vg.nama) + '</span>' +
+              '</span>' +
+              '<span style="font-size:0.74rem; color:var(--color-text-muted);">Poligon Desa</span>' +
+            '</div>';
+        }
+        for (var k = 0; k < pointLayersData.length; k++) {
+          var ptd = pointLayersData[k];
+          var pte = pointEntriesByKey[ptd.key];
+          legendHtml +=
+            '<div class="legend-item' + (pte && !pte.visible ? ' is-hidden-layer' : '') + '" data-legend-item="' + GIS.escapeHtml(ptd.key) + '">' +
+              '<span class="legend-item-left">' +
+                '<span class="color-dot" style="background:' + GIS.escapeHtml(ptd.hexColor) + ';"></span>' +
+                '<span>' + GIS.escapeHtml(ptd.displayLabel) + '</span>' +
+              '</span>' +
+              '<span style="font-size:0.74rem; color:var(--color-text-muted);">Sebaran Point</span>' +
+            '</div>';
+        }
+        legendListEl.innerHTML = legendHtml;
+      }
     }
 
-    function setLayerVisibility(key, visible) {
+    function setVillageLayerVisibility(key, visible) {
       var entry = layerEntriesByKey[key];
       if (!entry) return;
       entry.visible = visible;
 
       if (visible) {
-        if (!map.hasLayer(entry.layer)) {
-          entry.layer.addTo(map);
-        }
+        if (!map.hasLayer(entry.layer)) entry.layer.addTo(map);
       } else {
-        if (map.hasLayer(entry.layer)) {
-          map.removeLayer(entry.layer);
-        }
-        if (selectedKey === key) {
-          clearSelection();
-        }
+        if (map.hasLayer(entry.layer)) map.removeLayer(entry.layer);
+        if (selectedKey === key) clearSelection();
       }
 
       var cb = layerToggleListEl ? layerToggleListEl.querySelector('[data-layer-toggle="' + key + '"]') : null;
@@ -695,12 +792,50 @@
       refreshLabels();
     }
 
+    function setPointLayerVisibility(key, visible) {
+      var entry = pointEntriesByKey[key];
+      if (!entry) return;
+      entry.visible = visible;
+
+      if (visible) {
+        if (!map.hasLayer(entry.layer)) entry.layer.addTo(map);
+      } else {
+        if (map.hasLayer(entry.layer)) map.removeLayer(entry.layer);
+      }
+
+      var cb = pointLayerListEl ? pointLayerListEl.querySelector('[data-point-toggle="' + key + '"]') : null;
+      if (cb) cb.checked = visible;
+
+      var leg = legendListEl ? legendListEl.querySelector('[data-legend-item="' + key + '"]') : null;
+      if (leg) leg.classList.toggle('is-hidden-layer', !visible);
+    }
+
+    if (boundaryLayerListEl) {
+      boundaryLayerListEl.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'toggle-boundary-layer' && boundaryEntry) {
+          boundaryEntry.visible = e.target.checked;
+          if (boundaryEntry.visible) {
+            if (!map.hasLayer(boundaryEntry.layer)) boundaryEntry.layer.addTo(map);
+          } else {
+            if (map.hasLayer(boundaryEntry.layer)) map.removeLayer(boundaryEntry.layer);
+          }
+          var leg = legendListEl ? legendListEl.querySelector('[data-legend-item="' + boundaryData.key + '"]') : null;
+          if (leg) leg.classList.toggle('is-hidden-layer', !boundaryEntry.visible);
+        }
+      });
+    }
+
     if (layerToggleListEl) {
       layerToggleListEl.addEventListener('change', function (e) {
         var key = e.target && e.target.getAttribute('data-layer-toggle');
-        if (key) {
-          setLayerVisibility(key, e.target.checked);
-        }
+        if (key) setVillageLayerVisibility(key, e.target.checked);
+      });
+    }
+
+    if (pointLayerListEl) {
+      pointLayerListEl.addEventListener('change', function (e) {
+        var key = e.target && e.target.getAttribute('data-point-toggle');
+        if (key) setPointLayerVisibility(key, e.target.checked);
       });
     }
 
@@ -715,9 +850,26 @@
         }
         var targetState = anyHidden;
         for (var j = 0; j < villages.length; j++) {
-          setLayerVisibility(villages[j].key, targetState);
+          setVillageLayerVisibility(villages[j].key, targetState);
         }
         btnToggleAllLayers.textContent = targetState ? 'Sembunyikan' : 'Semua';
+      });
+    }
+
+    if (btnToggleAllPoints) {
+      btnToggleAllPoints.addEventListener('click', function () {
+        var anyHidden = false;
+        for (var i = 0; i < pointLayersData.length; i++) {
+          if (!pointEntriesByKey[pointLayersData[i].key].visible) {
+            anyHidden = true;
+            break;
+          }
+        }
+        var targetState = anyHidden;
+        for (var j = 0; j < pointLayersData.length; j++) {
+          setPointLayerVisibility(pointLayersData[j].key, targetState);
+        }
+        btnToggleAllPoints.textContent = targetState ? 'Sembunyikan' : 'Semua Point';
       });
     }
 

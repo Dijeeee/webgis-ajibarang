@@ -1,6 +1,6 @@
 /* ==========================================================================
    WebGIS Kecamatan Ajibarang - Modul Data GIS Asli (QGIS2WEB Adapter)
-   Membaca langsung file ekspor QGIS2WEB (data/*.js & layers_manifest.js)
+   Membaca langsung file ekspor QGIS2WEB terbaru (layers/*.js & layers_manifest.js)
    tanpa mengubah struktur geometri maupun atribut asli.
    ========================================================================== */
 
@@ -9,77 +9,133 @@
 
   var WebGIS = (global.WebGIS = global.WebGIS || {});
 
-  /* Batas awal peta sesuai ekspor qgis2web/index.html */
+  /* Batas awal peta sesuai cakupan Kecamatan Ajibarang & 4 desa pada ekspor terbaru */
   var DEFAULT_BOUNDS = [
-    [-7.4639674593614, 109.03591925541386],
-    [-7.387713285175566, 109.18457273242069]
+    [-7.4655, 109.006],
+    [-7.383, 109.129]
   ];
 
-  /* Definisi layer sesuai urutan & simbologi persis hasil ekspor QGIS2WEB */
+  /* Layer Batas Kecamatan (dashed merah dari styles/KecamatanAjibarang_6_style.js) */
+  var BOUNDARY_LAYER_DEFINITION = {
+    key: 'KecamatanAjibarang_6',
+    globalVar: 'json_KecamatanAjibarang_6',
+    layerName: 'layer_KecamatanAjibarang_6',
+    paneName: 'pane_KecamatanAjibarang_6',
+    zIndex: 420,
+    displayLabel: 'Batas Kecamatan Ajibarang',
+    legendImg: 'qgis2web/styles/legend/KecamatanAjibarang_6.png',
+    strokeColor: 'rgba(255,0,0,1.0)',
+    hexColor: '#ff0000'
+  };
+
+  /* 4 Layer Poligon Desa sesuai urutan & simbologi persis ekspor QGIS2WEB terbaru */
   var LAYER_DEFINITIONS = [
     {
-      key: 'DesaPancasan_5',
-      globalVar: 'json_DesaPancasan_5',
-      layerName: 'layer_DesaPancasan_5',
-      paneName: 'pane_DesaPancasan_5',
-      zIndex: 405,
-      tooltipClass: 'css_DesaPancasan_5',
+      key: 'DesaPancasan_4',
+      globalVar: 'json_DesaPancasan_4',
+      layerName: 'layer_DesaPancasan_4',
+      paneName: 'pane_DesaPancasan_4',
+      zIndex: 404,
+      tooltipClass: 'css_DesaPancasan_4',
       displayLabel: 'Desa Pancasan',
-      legendImg: 'qgis2web/legend/DesaPancasan_5.png',
+      legendImg: 'qgis2web/styles/legend/DesaPancasan_4.png',
       fillColor: 'rgba(243,166,178,1.0)',
       hexColor: '#f3a6b2',
       strokeColor: 'rgba(35,35,35,1.0)'
     },
     {
-      key: 'DesaSawangan_4',
-      globalVar: 'json_DesaSawangan_4',
-      layerName: 'layer_DesaSawangan_4',
-      paneName: 'pane_DesaSawangan_4',
-      zIndex: 404,
-      tooltipClass: 'css_DesaSawangan_4',
+      key: 'DesaSawangan_3',
+      globalVar: 'json_DesaSawangan_3',
+      layerName: 'layer_DesaSawangan_3',
+      paneName: 'pane_DesaSawangan_3',
+      zIndex: 403,
+      tooltipClass: 'css_DesaSawangan_3',
       displayLabel: 'Desa Sawangan',
-      legendImg: 'qgis2web/legend/DesaSawangan_4.png',
+      legendImg: 'qgis2web/styles/legend/DesaSawangan_3.png',
       fillColor: 'rgba(232,113,141,1.0)',
       hexColor: '#e8718d',
       strokeColor: 'rgba(35,35,35,1.0)'
     },
     {
-      key: 'DesaAjibarangWetan_3',
-      globalVar: 'json_DesaAjibarangWetan_3',
-      layerName: 'layer_DesaAjibarangWetan_3',
-      paneName: 'pane_DesaAjibarangWetan_3',
-      zIndex: 403,
-      tooltipClass: 'css_DesaAjibarangWetan_3',
+      key: 'DesaAjibarangWetan_2',
+      globalVar: 'json_DesaAjibarangWetan_2',
+      layerName: 'layer_DesaAjibarangWetan_2',
+      paneName: 'pane_DesaAjibarangWetan_2',
+      zIndex: 402,
+      tooltipClass: 'css_DesaAjibarangWetan_2',
       displayLabel: 'Desa Ajibarang Wetan',
-      legendImg: 'qgis2web/legend/DesaAjibarangWetan_3.png',
+      legendImg: 'qgis2web/styles/legend/DesaAjibarangWetan_2.png',
       fillColor: 'rgba(183,72,75,1.0)',
       hexColor: '#b7484b',
       strokeColor: 'rgba(35,35,35,1.0)'
     },
     {
-      key: 'DesaPancurendang_2',
-      globalVar: 'json_DesaPancurendang_2',
-      layerName: 'layer_DesaPancurendang_2',
-      paneName: 'pane_DesaPancurendang_2',
-      zIndex: 402,
-      tooltipClass: 'css_DesaPancurendang_2',
+      key: 'DesaPancurendang_1',
+      globalVar: 'json_DesaPancurendang_1',
+      layerName: 'layer_DesaPancurendang_1',
+      paneName: 'pane_DesaPancurendang_1',
+      zIndex: 401,
+      tooltipClass: 'css_DesaPancurendang_1',
       displayLabel: 'Desa Pancurendang',
-      legendImg: 'qgis2web/legend/DesaPancurendang_2.png',
+      legendImg: 'qgis2web/styles/legend/DesaPancurendang_1.png',
       fillColor: 'rgba(152,125,183,1.0)',
       hexColor: '#987db7',
       strokeColor: 'rgba(35,35,35,1.0)'
+    }
+  ];
+
+  /* 4 Layer Detail Point/Sebaran Bangunan Desa dari ekspor QGIS2WEB terbaru */
+  var POINT_LAYER_DEFINITIONS = [
+    {
+      key: 'PointDesaPancasan_9',
+      globalVar: 'json_PointDesaPancasan_9',
+      villageKey: 'DesaPancasan_4',
+      layerName: 'layer_PointDesaPancasan_9',
+      paneName: 'pane_PointDesaPancasan_9',
+      zIndex: 414,
+      displayLabel: 'Point Desa Pancasan',
+      legendImg: 'qgis2web/styles/legend/PointDesaPancasan_9.png',
+      fillColor: 'rgba(196,60,57,1.0)',
+      hexColor: '#c43c39',
+      strokeColor: 'rgba(35,35,35,1.0)'
     },
     {
-      key: 'DesaLesmana_1',
-      globalVar: 'json_DesaLesmana_1',
-      layerName: 'layer_DesaLesmana_1',
-      paneName: 'pane_DesaLesmana_1',
-      zIndex: 401,
-      tooltipClass: 'css_DesaLesmana_1',
-      displayLabel: 'Desa Lesmana',
-      legendImg: 'qgis2web/legend/DesaLesmana_1.png',
-      fillColor: 'rgba(225,89,137,1.0)',
-      hexColor: '#e15989',
+      key: 'PointDesaAjibarangWetan_8',
+      globalVar: 'json_PointDesaAjibarangWetan_8',
+      villageKey: 'DesaAjibarangWetan_2',
+      layerName: 'layer_PointDesaAjibarangWetan_8',
+      paneName: 'pane_PointDesaAjibarangWetan_8',
+      zIndex: 413,
+      displayLabel: 'Point Desa Ajibarang Wetan',
+      legendImg: 'qgis2web/styles/legend/PointDesaAjibarangWetan_8.png',
+      fillColor: 'rgba(145,82,45,1.0)',
+      hexColor: '#91522d',
+      strokeColor: 'rgba(35,35,35,1.0)'
+    },
+    {
+      key: 'PointDesaSawangan_7',
+      globalVar: 'json_PointDesaSawangan_7',
+      villageKey: 'DesaSawangan_3',
+      layerName: 'layer_PointDesaSawangan_7',
+      paneName: 'pane_PointDesaSawangan_7',
+      zIndex: 412,
+      displayLabel: 'Point Desa Sawangan',
+      legendImg: 'qgis2web/styles/legend/PointDesaSawangan_7.png',
+      fillColor: 'rgba(133,182,111,1.0)',
+      hexColor: '#85b66f',
+      strokeColor: 'rgba(35,35,35,1.0)'
+    },
+    {
+      key: 'PointDesaPancurendang_5',
+      globalVar: 'json_PointDesaPancurendang_5',
+      villageKey: 'DesaPancurendang_1',
+      layerName: 'layer_PointDesaPancurendang_5',
+      paneName: 'pane_PointDesaPancurendang_5',
+      zIndex: 411,
+      displayLabel: 'Point Desa Pancurendang',
+      legendImg: 'qgis2web/styles/legend/PointDesaPancurendang_5.png',
+      fillColor: 'rgba(213,180,60,1.0)',
+      hexColor: '#d5b43c',
       strokeColor: 'rgba(35,35,35,1.0)'
     }
   ];
@@ -149,6 +205,13 @@
     return totalM2 / 1e6;
   }
 
+  function countSubPolygons(geometry) {
+    if (!geometry || !geometry.coordinates) return 0;
+    if (geometry.type === 'MultiPolygon') return geometry.coordinates.length;
+    if (geometry.type === 'Polygon') return 1;
+    return 1;
+  }
+
   function computeBounds(geometry) {
     var minLat = Infinity;
     var minLng = Infinity;
@@ -183,6 +246,78 @@
   }
 
   var cachedVillages = null;
+  var cachedPointLayers = null;
+  var cachedBoundary = null;
+
+  function loadBoundaryLayer() {
+    if (cachedBoundary !== null) return cachedBoundary;
+    var def = BOUNDARY_LAYER_DEFINITION;
+    var geojson = global[def.globalVar];
+    if (!geojson || !Array.isArray(geojson.features) || !geojson.features.length) {
+      cachedBoundary = false;
+      return null;
+    }
+    var feature = geojson.features[0];
+    var props = feature.properties || {};
+    var areaKm2 = geometryAreaKm2(feature.geometry);
+    cachedBoundary = {
+      key: def.key,
+      layerName: def.layerName,
+      paneName: def.paneName,
+      zIndex: def.zIndex,
+      displayLabel: def.displayLabel,
+      legendImg: def.legendImg,
+      strokeColor: def.strokeColor,
+      hexColor: def.hexColor,
+      geojson: geojson,
+      feature: feature,
+      properties: props,
+      bounds: computeBounds(feature.geometry),
+      kodeKec: props.kode_kec || '33.02.14',
+      kecamata: props.kecamata || 'Ajibarang',
+      kabKota: props.kab_kota || 'Banyumas',
+      provinsi: props.provinsi || 'Jawa Tengah',
+      nama: props.nama || 'Kecamatan Ajibarang',
+      labelFull: props.label || '',
+      areaKm2: areaKm2,
+      areaHa: areaKm2 * 100
+    };
+    return cachedBoundary;
+  }
+
+  function loadPointLayers() {
+    if (cachedPointLayers) return cachedPointLayers;
+    var records = [];
+    for (var i = 0; i < POINT_LAYER_DEFINITIONS.length; i++) {
+      var def = POINT_LAYER_DEFINITIONS[i];
+      var geojson = global[def.globalVar];
+      if (!geojson || !Array.isArray(geojson.features) || !geojson.features.length) {
+        continue;
+      }
+      var feature = geojson.features[0];
+      var props = feature.properties || {};
+      records.push({
+        key: def.key,
+        villageKey: def.villageKey,
+        layerName: def.layerName,
+        paneName: def.paneName,
+        zIndex: def.zIndex,
+        displayLabel: def.displayLabel,
+        legendImg: def.legendImg,
+        fillColor: def.fillColor,
+        hexColor: def.hexColor,
+        strokeColor: def.strokeColor,
+        geojson: geojson,
+        feature: feature,
+        properties: props,
+        subPolygonCount: countSubPolygons(feature.geometry),
+        kodeKd: props.kode_kd || '',
+        kelDesa: props.kel_desa || ''
+      });
+    }
+    cachedPointLayers = records;
+    return cachedPointLayers;
+  }
 
   function loadVillagesFromQgisGlobals() {
     if (cachedVillages) return cachedVillages;
@@ -250,6 +385,14 @@
     return loadVillagesFromQgisGlobals().slice();
   }
 
+  function getPointLayers() {
+    return loadPointLayers().slice();
+  }
+
+  function getBoundaryLayer() {
+    return loadBoundaryLayer() || null;
+  }
+
   function getVillagesAlphabetical() {
     return getVillages().sort(function (a, b) {
       return a.kelDesa.localeCompare(b.kelDesa, 'id');
@@ -278,12 +421,15 @@
 
   function getSummaryStats() {
     var list = loadVillagesFromQgisGlobals();
+    var pointLayers = loadPointLayers();
+    var boundary = loadBoundaryLayer();
+
     var kecamatanSet = {};
     var totalPenduduk = 0;
     var hasPenduduk = false;
     var totalLuasWilAttr = 0;
     var hasLuasWil = false;
-    var totalAreaKm2 = 0;
+    var totalVillageAreaKm2 = 0;
 
     for (var i = 0; i < list.length; i++) {
       var v = list[i];
@@ -300,7 +446,16 @@
         totalLuasWilAttr += v.luasWil;
         hasLuasWil = true;
       }
-      totalAreaKm2 += v.areaKm2 || 0;
+      totalVillageAreaKm2 += v.areaKm2 || 0;
+    }
+
+    if (boundary && boundary.kodeKec) {
+      kecamatanSet[boundary.kodeKec] = true;
+    }
+
+    var totalPointPolygons = 0;
+    for (var p = 0; p < pointLayers.length; p++) {
+      totalPointPolygons += pointLayers[p].subPolygonCount || 0;
     }
 
     var manifest = global.OGIS_LAYER_MANIFEST || null;
@@ -308,10 +463,16 @@
     return {
       totalKecamatan: Object.keys(kecamatanSet).length,
       totalDesa: list.length,
+      totalPointLayers: pointLayers.length,
+      totalPointPolygons: totalPointPolygons,
+      totalBoundaryLayers: boundary ? 1 : 0,
+      totalVectorLayers: list.length + pointLayers.length + (boundary ? 1 : 0),
       totalPenduduk: hasPenduduk ? totalPenduduk : null,
       totalLuasWilAttr: hasLuasWil ? totalLuasWilAttr : null,
-      totalAreaKm2: totalAreaKm2,
-      totalAreaHa: totalAreaKm2 * 100,
+      totalAreaKm2: totalVillageAreaKm2,
+      totalAreaHa: totalVillageAreaKm2 * 100,
+      kecamatanAreaKm2: boundary ? boundary.areaKm2 : totalVillageAreaKm2,
+      kecamatanAreaHa: boundary ? boundary.areaHa : totalVillageAreaKm2 * 100,
       crs: list.length ? list[0].crsName : 'CRS84 (WGS 84)',
       manifest: manifest,
       attributeCount: list.length ? Object.keys(list[0].properties).length : 0
@@ -320,8 +481,12 @@
 
   WebGIS.GISData = {
     DEFAULT_BOUNDS: DEFAULT_BOUNDS,
+    BOUNDARY_LAYER_DEFINITION: BOUNDARY_LAYER_DEFINITION,
     LAYER_DEFINITIONS: LAYER_DEFINITIONS,
+    POINT_LAYER_DEFINITIONS: POINT_LAYER_DEFINITIONS,
     getVillages: getVillages,
+    getPointLayers: getPointLayers,
+    getBoundaryLayer: getBoundaryLayer,
     getVillagesAlphabetical: getVillagesAlphabetical,
     findVillage: findVillage,
     getSummaryStats: getSummaryStats,

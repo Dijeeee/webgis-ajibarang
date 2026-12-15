@@ -258,12 +258,18 @@
 
 .hero-geo-poly {
   cursor: pointer;
-  transition: opacity var(--transition-fast), transform var(--transition-fast), filter var(--transition-fast);
+  transition: opacity var(--transition-fast), transform var(--transition-fast), filter var(--transition-fast), fill var(--transition-fast);
 }
 
 .hero-geo-poly:hover {
-  filter: brightness(0.95);
+  fill: rgba(255, 255, 0, 0.95);
   stroke-width: 2.2;
+}
+
+/* Pastikan Canvas overlay di preview map Beranda juga tembus klik/hover */
+#preview-map canvas,
+#preview-map .leaflet-pane > canvas {
+  pointer-events: none !important;
 }
 
 .hero-visual-legend {

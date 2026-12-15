@@ -1,6 +1,6 @@
 /* ==========================================================================
    WebGIS Kecamatan Ajibarang - Script Halaman Tentang
-   Menampilkan ringkasan audit data QGIS2WEB asli & identitas wilayah.
+   Menampilkan ringkasan audit data QGIS2WEB terbaru & identitas wilayah.
    ========================================================================== */
 
 (function (global) {
@@ -15,6 +15,8 @@
     if (GIS) {
       var stats = GIS.getSummaryStats();
       var villages = GIS.getVillages();
+      var pointLayers = GIS.getPointLayers();
+      var boundary = GIS.getBoundaryLayer();
 
       var elLayerCount = document.getElementById('about-layer-count');
       var elCrs = document.getElementById('about-crs');
@@ -22,22 +24,47 @@
       var elLayerList = document.getElementById('about-layer-list');
 
       if (elLayerCount) {
-        elLayerCount.textContent = stats.totalDesa + ' Layer Poligon Desa (+ 1 Basemap Google Maps)';
+        elLayerCount.textContent =
+          stats.totalVectorLayers +
+          ' Layer Vektor (' +
+          stats.totalDesa +
+          ' Poligon Desa, ' +
+          stats.totalPointLayers +
+          ' Point Desa, ' +
+          stats.totalBoundaryLayers +
+          ' Batas Kecamatan) + Google Maps';
       }
       if (elCrs) {
         elCrs.textContent = stats.crs + ' (WGS 84 Geographic)';
       }
       if (elAttrCount) {
-        elAttrCount.textContent = stats.attributeCount + ' atribut per fitur (fid, kode_kd, kel_desa, JmlPend, LuasWil, dll.)';
+        elAttrCount.textContent =
+          stats.attributeCount +
+          ' atribut per fitur desa (fid, kode_kd, kel_desa, JmlPend, LuasWil, dll.)';
       }
       if (elLayerList) {
         var badges = '';
+        if (boundary) {
+          badges +=
+            '<span class="tech-chip">' +
+              '<span class="color-dot" style="background:transparent; border:2px dashed #ff0000;"></span>' +
+              '<span>' + GIS.escapeHtml(boundary.displayLabel) + '</span>' +
+            '</span>';
+        }
         for (var i = 0; i < villages.length; i++) {
           var v = villages[i];
           badges +=
             '<span class="tech-chip">' +
               '<span class="color-dot" style="background:' + GIS.escapeHtml(v.hexColor) + ';"></span>' +
               '<span>' + GIS.escapeHtml(v.nama) + '</span>' +
+            '</span>';
+        }
+        for (var p = 0; p < pointLayers.length; p++) {
+          var pt = pointLayers[p];
+          badges +=
+            '<span class="tech-chip">' +
+              '<span class="color-dot" style="background:' + GIS.escapeHtml(pt.hexColor) + ';"></span>' +
+              '<span>' + GIS.escapeHtml(pt.displayLabel) + '</span>' +
             '</span>';
         }
         elLayerList.innerHTML = badges;

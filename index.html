@@ -7,7 +7,7 @@
   <meta name="description" content="Sistem Informasi Geografis (WebGIS) Kecamatan Ajibarang, Kabupaten Banyumas, Provinsi Jawa Tengah. Eksplorasi batas wilayah desa, data penduduk, dan peta interaktif QGIS2WEB.">
   <link rel="icon" type="image/png" href="assets/img/logo-banyumas.png">
 
-  <link rel="stylesheet" href="qgis2web/css/leaflet.css">
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -154,7 +154,7 @@
               </span>
             </div>
             <div class="stat-value tabular-nums" id="stat-total-desa">-</div>
-            <div class="stat-note">Desa tersedia dalam dataset poligon QGIS2WEB saat ini</div>
+            <div class="stat-note tabular-nums" id="stat-desa-sub">Desa tersedia dalam dataset poligon QGIS2WEB saat ini</div>
           </article>
 
           <article class="card stat-card">
@@ -176,7 +176,7 @@
               </span>
             </div>
             <div class="stat-value tabular-nums" id="stat-total-penduduk">-</div>
-            <div class="stat-note">Akumulasi atribut <code>JmlPend</code> dari 5 desa GIS</div>
+            <div class="stat-note" id="stat-pend-sub">Akumulasi atribut <code>JmlPend</code> dari data desa GIS</div>
           </article>
         </div>
       </div>
@@ -330,14 +330,18 @@
     </div>
   </footer>
 
-  <!-- Data QGIS2WEB Asli -->
-  <script src="qgis2web/js/leaflet.js"></script>
+  <!-- Data QGIS2WEB Terbaru + Leaflet -->
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
   <script src="qgis2web/layers/layers_manifest.js"></script>
-  <script src="qgis2web/data/DesaLesmana_1.js"></script>
-  <script src="qgis2web/data/DesaPancurendang_2.js"></script>
-  <script src="qgis2web/data/DesaAjibarangWetan_3.js"></script>
-  <script src="qgis2web/data/DesaSawangan_4.js"></script>
-  <script src="qgis2web/data/DesaPancasan_5.js"></script>
+  <script src="qgis2web/layers/DesaPancurendang_1.js"></script>
+  <script src="qgis2web/layers/DesaAjibarangWetan_2.js"></script>
+  <script src="qgis2web/layers/DesaSawangan_3.js"></script>
+  <script src="qgis2web/layers/DesaPancasan_4.js"></script>
+  <script src="qgis2web/layers/PointDesaPancurendang_5.js"></script>
+  <script src="qgis2web/layers/KecamatanAjibarang_6.js"></script>
+  <script src="qgis2web/layers/PointDesaSawangan_7.js"></script>
+  <script src="qgis2web/layers/PointDesaAjibarangWetan_8.js"></script>
+  <script src="qgis2web/layers/PointDesaPancasan_9.js"></script>
 
   <!-- Script Aplikasi -->
   <script src="js/site-config.js"></script>

@@ -7,8 +7,8 @@
   <meta name="description" content="Peta interaktif batas administrasi desa di Kecamatan Ajibarang, Kabupaten Banyumas, Provinsi Jawa Tengah berbasis ekspor QGIS2WEB.">
   <link rel="icon" type="image/png" href="assets/img/logo-banyumas.png">
 
-  <!-- CSS QGIS2WEB (Leaflet & Controls) + Design System Modular -->
-  <link rel="stylesheet" href="qgis2web/css/leaflet.css">
+  <!-- CSS Leaflet + Design System Modular -->
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -142,7 +142,13 @@
             <div class="basemap-radio-list" id="basemap-radio-list"></div>
           </div>
 
-          <!-- Pengaturan Layer QGIS2WEB -->
+          <!-- Layer Batas Kecamatan -->
+          <div>
+            <div class="drawer-section-title">Batas Kecamatan</div>
+            <div class="layer-toggle-list" id="boundary-layer-toggle-list"></div>
+          </div>
+
+          <!-- Pengaturan Layer Wilayah Desa -->
           <div>
             <div class="drawer-section-title">
               <span>Layer Wilayah Desa</span>
@@ -164,6 +170,15 @@
               </div>
             </div>
             <div class="layer-toggle-list" id="layer-toggle-list"></div>
+          </div>
+
+          <!-- Pengaturan Layer Point / Permukiman -->
+          <div>
+            <div class="drawer-section-title">
+              <span>Sebaran Point / Permukiman</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-all-points" style="padding: 2px 7px; font-size: 0.74rem;">Semua Point</button>
+            </div>
+            <div class="layer-toggle-list" id="point-layer-toggle-list"></div>
           </div>
 
           <!-- Legenda Peta -->
@@ -210,18 +225,18 @@
     </aside>
   </main>
 
-  <!-- Script Peta QGIS2WEB Asli (Tanpa Modifikasi Data) -->
-  <script src="qgis2web/js/leaflet.js"></script>
-  <script src="qgis2web/js/Autolinker.min.js"></script>
-  <script src="qgis2web/js/rbush.min.js"></script>
-  <script src="qgis2web/js/labelgun.min.js"></script>
-  <script src="qgis2web/js/labels.js"></script>
+  <!-- Script Peta Leaflet & Data QGIS2WEB Terbaru (Tanpa Modifikasi Data) -->
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
   <script src="qgis2web/layers/layers_manifest.js"></script>
-  <script src="qgis2web/data/DesaLesmana_1.js"></script>
-  <script src="qgis2web/data/DesaPancurendang_2.js"></script>
-  <script src="qgis2web/data/DesaAjibarangWetan_3.js"></script>
-  <script src="qgis2web/data/DesaSawangan_4.js"></script>
-  <script src="qgis2web/data/DesaPancasan_5.js"></script>
+  <script src="qgis2web/layers/DesaPancurendang_1.js"></script>
+  <script src="qgis2web/layers/DesaAjibarangWetan_2.js"></script>
+  <script src="qgis2web/layers/DesaSawangan_3.js"></script>
+  <script src="qgis2web/layers/DesaPancasan_4.js"></script>
+  <script src="qgis2web/layers/PointDesaPancurendang_5.js"></script>
+  <script src="qgis2web/layers/KecamatanAjibarang_6.js"></script>
+  <script src="qgis2web/layers/PointDesaSawangan_7.js"></script>
+  <script src="qgis2web/layers/PointDesaAjibarangWetan_8.js"></script>
+  <script src="qgis2web/layers/PointDesaPancasan_9.js"></script>
 
   <!-- Script Aplikasi WebGIS -->
   <script src="js/site-config.js"></script>
