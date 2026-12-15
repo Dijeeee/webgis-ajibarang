@@ -15,15 +15,15 @@
     [-7.383, 109.129]
   ];
 
-  /* Layer Batas Kecamatan (dashed merah dari styles/KecamatanAjibarang_6_style.js) */
+  /* Layer Batas Kecamatan (dashed merah dari styles/KecamatanAjibarang_5_style.js) */
   var BOUNDARY_LAYER_DEFINITION = {
-    key: 'KecamatanAjibarang_6',
-    globalVar: 'json_KecamatanAjibarang_6',
-    layerName: 'layer_KecamatanAjibarang_6',
-    paneName: 'pane_KecamatanAjibarang_6',
+    key: 'KecamatanAjibarang_5',
+    globalVar: 'json_KecamatanAjibarang_5',
+    layerName: 'layer_KecamatanAjibarang_5',
+    paneName: 'pane_KecamatanAjibarang_5',
     zIndex: 420,
     displayLabel: 'Batas Kecamatan Ajibarang',
-    legendImg: 'qgis2web/styles/legend/KecamatanAjibarang_6.png',
+    legendImg: 'qgis2web/styles/legend/KecamatanAjibarang_5.png',
     strokeColor: 'rgba(255,0,0,1.0)',
     hexColor: '#ff0000'
   };
@@ -31,111 +31,111 @@
   /* 4 Layer Poligon Desa sesuai urutan & simbologi persis ekspor QGIS2WEB terbaru */
   var LAYER_DEFINITIONS = [
     {
-      key: 'DesaPancasan_4',
-      globalVar: 'json_DesaPancasan_4',
-      layerName: 'layer_DesaPancasan_4',
-      paneName: 'pane_DesaPancasan_4',
+      key: 'DesaAjibarangWetan_4',
+      globalVar: 'json_DesaAjibarangWetan_4',
+      layerName: 'layer_DesaAjibarangWetan_4',
+      paneName: 'pane_DesaAjibarangWetan_4',
       zIndex: 404,
-      tooltipClass: 'css_DesaPancasan_4',
-      displayLabel: 'Desa Pancasan',
-      legendImg: 'qgis2web/styles/legend/DesaPancasan_4.png',
-      fillColor: 'rgba(243,166,178,1.0)',
-      hexColor: '#f3a6b2',
-      strokeColor: 'rgba(35,35,35,1.0)'
-    },
-    {
-      key: 'DesaSawangan_3',
-      globalVar: 'json_DesaSawangan_3',
-      layerName: 'layer_DesaSawangan_3',
-      paneName: 'pane_DesaSawangan_3',
-      zIndex: 403,
-      tooltipClass: 'css_DesaSawangan_3',
-      displayLabel: 'Desa Sawangan',
-      legendImg: 'qgis2web/styles/legend/DesaSawangan_3.png',
-      fillColor: 'rgba(232,113,141,1.0)',
-      hexColor: '#e8718d',
-      strokeColor: 'rgba(35,35,35,1.0)'
-    },
-    {
-      key: 'DesaAjibarangWetan_2',
-      globalVar: 'json_DesaAjibarangWetan_2',
-      layerName: 'layer_DesaAjibarangWetan_2',
-      paneName: 'pane_DesaAjibarangWetan_2',
-      zIndex: 402,
-      tooltipClass: 'css_DesaAjibarangWetan_2',
+      tooltipClass: 'css_DesaAjibarangWetan_4',
       displayLabel: 'Desa Ajibarang Wetan',
-      legendImg: 'qgis2web/styles/legend/DesaAjibarangWetan_2.png',
+      legendImg: 'qgis2web/styles/legend/DesaAjibarangWetan_4.png',
       fillColor: 'rgba(183,72,75,1.0)',
       hexColor: '#b7484b',
       strokeColor: 'rgba(35,35,35,1.0)'
     },
     {
-      key: 'DesaPancurendang_1',
-      globalVar: 'json_DesaPancurendang_1',
-      layerName: 'layer_DesaPancurendang_1',
-      paneName: 'pane_DesaPancurendang_1',
-      zIndex: 401,
-      tooltipClass: 'css_DesaPancurendang_1',
+      key: 'DesaPancasan_3',
+      globalVar: 'json_DesaPancasan_3',
+      layerName: 'layer_DesaPancasan_3',
+      paneName: 'pane_DesaPancasan_3',
+      zIndex: 403,
+      tooltipClass: 'css_DesaPancasan_3',
+      displayLabel: 'Desa Pancasan',
+      legendImg: 'qgis2web/styles/legend/DesaPancasan_3.png',
+      fillColor: 'rgba(243,166,178,1.0)',
+      hexColor: '#f3a6b2',
+      strokeColor: 'rgba(0,0,0,1.0)'
+    },
+    {
+      key: 'DesaPancurendang_2',
+      globalVar: 'json_DesaPancurendang_2',
+      layerName: 'layer_DesaPancurendang_2',
+      paneName: 'pane_DesaPancurendang_2',
+      zIndex: 402,
+      tooltipClass: 'css_DesaPancurendang_2',
       displayLabel: 'Desa Pancurendang',
-      legendImg: 'qgis2web/styles/legend/DesaPancurendang_1.png',
+      legendImg: 'qgis2web/styles/legend/DesaPancurendang_2.png',
       fillColor: 'rgba(152,125,183,1.0)',
       hexColor: '#987db7',
+      strokeColor: 'rgba(35,35,35,1.0)'
+    },
+    {
+      key: 'DesaSawangan_1',
+      globalVar: 'json_DesaSawangan_1',
+      layerName: 'layer_DesaSawangan_1',
+      paneName: 'pane_DesaSawangan_1',
+      zIndex: 401,
+      tooltipClass: 'css_DesaSawangan_1',
+      displayLabel: 'Desa Sawangan',
+      legendImg: 'qgis2web/styles/legend/DesaSawangan_1.png',
+      fillColor: 'rgba(232,113,141,1.0)',
+      hexColor: '#e8718d',
       strokeColor: 'rgba(35,35,35,1.0)'
     }
   ];
 
-  /* 4 Layer Detail Point/Sebaran Bangunan Desa dari ekspor QGIS2WEB terbaru */
+  /* 4 Layer Detail Point/Sebaran Bangunan Desa sesuai ekspor QGIS2WEB terbaru */
   var POINT_LAYER_DEFINITIONS = [
     {
-      key: 'PointDesaPancasan_9',
-      globalVar: 'json_PointDesaPancasan_9',
-      villageKey: 'DesaPancasan_4',
-      layerName: 'layer_PointDesaPancasan_9',
-      paneName: 'pane_PointDesaPancasan_9',
+      key: 'PointDesaAjibarangWetan_9',
+      globalVar: 'json_PointDesaAjibarangWetan_9',
+      villageKey: 'DesaAjibarangWetan_4',
+      layerName: 'layer_PointDesaAjibarangWetan_9',
+      paneName: 'pane_PointDesaAjibarangWetan_9',
       zIndex: 414,
-      displayLabel: 'Point Desa Pancasan',
-      legendImg: 'qgis2web/styles/legend/PointDesaPancasan_9.png',
-      fillColor: 'rgba(196,60,57,1.0)',
-      hexColor: '#c43c39',
-      strokeColor: 'rgba(35,35,35,1.0)'
-    },
-    {
-      key: 'PointDesaAjibarangWetan_8',
-      globalVar: 'json_PointDesaAjibarangWetan_8',
-      villageKey: 'DesaAjibarangWetan_2',
-      layerName: 'layer_PointDesaAjibarangWetan_8',
-      paneName: 'pane_PointDesaAjibarangWetan_8',
-      zIndex: 413,
       displayLabel: 'Point Desa Ajibarang Wetan',
-      legendImg: 'qgis2web/styles/legend/PointDesaAjibarangWetan_8.png',
-      fillColor: 'rgba(145,82,45,1.0)',
-      hexColor: '#91522d',
+      legendImg: 'qgis2web/styles/legend/PointDesaAjibarangWetan_9.png',
+      fillColor: 'rgba(213,180,60,1.0)',
+      hexColor: '#d5b43c',
       strokeColor: 'rgba(35,35,35,1.0)'
     },
     {
-      key: 'PointDesaSawangan_7',
-      globalVar: 'json_PointDesaSawangan_7',
-      villageKey: 'DesaSawangan_3',
-      layerName: 'layer_PointDesaSawangan_7',
-      paneName: 'pane_PointDesaSawangan_7',
+      key: 'PointDesaPancasan_8',
+      globalVar: 'json_PointDesaPancasan_8',
+      villageKey: 'DesaPancasan_3',
+      layerName: 'layer_PointDesaPancasan_8',
+      paneName: 'pane_PointDesaPancasan_8',
+      zIndex: 413,
+      displayLabel: 'Point Desa Pancasan',
+      legendImg: 'qgis2web/styles/legend/PointDesaPancasan_8.png',
+      fillColor: 'rgba(135,39,10,1.0)',
+      hexColor: '#87270a',
+      strokeColor: 'rgba(35,35,35,1.0)'
+    },
+    {
+      key: 'PointDesaPancurendang_7',
+      globalVar: 'json_PointDesaPancurendang_7',
+      villageKey: 'DesaPancurendang_2',
+      layerName: 'layer_PointDesaPancurendang_7',
+      paneName: 'pane_PointDesaPancurendang_7',
       zIndex: 412,
-      displayLabel: 'Point Desa Sawangan',
-      legendImg: 'qgis2web/styles/legend/PointDesaSawangan_7.png',
+      displayLabel: 'Point Desa Pancurendang',
+      legendImg: 'qgis2web/styles/legend/PointDesaPancurendang_7.png',
       fillColor: 'rgba(133,182,111,1.0)',
       hexColor: '#85b66f',
       strokeColor: 'rgba(35,35,35,1.0)'
     },
     {
-      key: 'PointDesaPancurendang_5',
-      globalVar: 'json_PointDesaPancurendang_5',
-      villageKey: 'DesaPancurendang_1',
-      layerName: 'layer_PointDesaPancurendang_5',
-      paneName: 'pane_PointDesaPancurendang_5',
+      key: 'PointDesaSawangan_6',
+      globalVar: 'json_PointDesaSawangan_6',
+      villageKey: 'DesaSawangan_1',
+      layerName: 'layer_PointDesaSawangan_6',
+      paneName: 'pane_PointDesaSawangan_6',
       zIndex: 411,
-      displayLabel: 'Point Desa Pancurendang',
-      legendImg: 'qgis2web/styles/legend/PointDesaPancurendang_5.png',
-      fillColor: 'rgba(213,180,60,1.0)',
-      hexColor: '#d5b43c',
+      displayLabel: 'Point Desa Sawangan',
+      legendImg: 'qgis2web/styles/legend/PointDesaSawangan_6.png',
+      fillColor: 'rgba(106,213,237,1.0)',
+      hexColor: '#6ad5ed',
       strokeColor: 'rgba(35,35,35,1.0)'
     }
   ];
@@ -152,6 +152,7 @@
 
   function toNumber(val) {
     if (val === null || val === undefined || val === '') return null;
+    if (typeof val === 'number') return Number.isFinite(val) ? val : null;
     var num = Number(String(val).replace(/,/g, '.').trim());
     return Number.isFinite(num) ? num : null;
   }
@@ -168,6 +169,14 @@
       minimumFractionDigits: digits,
       maximumFractionDigits: digits
     }).format(val);
+  }
+
+  function formatKm2(val) {
+    if (typeof val !== 'number' || !Number.isFinite(val)) return '-';
+    if (Math.abs(val - Math.round(val)) < 1e-6) {
+      return formatNumber(Math.round(val));
+    }
+    return formatDecimal(val, 2);
   }
 
   /* Hitung luas geodesik poligon (m^2) langsung dari koordinat WGS84 asli */
@@ -369,9 +378,11 @@
         tipeKd: props.tipe_kd,
         labelFull: props.label || '',
         jmlPend: jmlPendNum,
-        jmlPendRaw: props.JmlPend,
+        jmlPendRaw: props.JmlPend !== undefined && props.JmlPend !== null ? String(props.JmlPend) : null,
         luasWil: luasWilNum,
-        luasWilRaw: props.LuasWil,
+        luasWilRaw: props.LuasWil !== undefined && props.LuasWil !== null ? String(props.LuasWil) : null,
+        luasKm2: luasWilNum !== null ? luasWilNum / 10000 : areaKm2,
+        luasHa: luasWilNum !== null ? luasWilNum / 100 : areaKm2 * 100,
         areaKm2: areaKm2,
         areaHa: areaKm2 * 100
       });
@@ -469,6 +480,8 @@
       totalVectorLayers: list.length + pointLayers.length + (boundary ? 1 : 0),
       totalPenduduk: hasPenduduk ? totalPenduduk : null,
       totalLuasWilAttr: hasLuasWil ? totalLuasWilAttr : null,
+      totalLuasKm2: hasLuasWil ? totalLuasWilAttr / 10000 : totalVillageAreaKm2,
+      totalLuasHa: hasLuasWil ? totalLuasWilAttr / 100 : totalVillageAreaKm2 * 100,
       totalAreaKm2: totalVillageAreaKm2,
       totalAreaHa: totalVillageAreaKm2 * 100,
       kecamatanAreaKm2: boundary ? boundary.areaKm2 : totalVillageAreaKm2,
@@ -492,6 +505,7 @@
     getSummaryStats: getSummaryStats,
     escapeHtml: escapeHtml,
     formatNumber: formatNumber,
-    formatDecimal: formatDecimal
+    formatDecimal: formatDecimal,
+    formatKm2: formatKm2
   };
 })(window);

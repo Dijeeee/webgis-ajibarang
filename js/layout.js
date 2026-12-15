@@ -192,12 +192,62 @@
     }
   }
 
+  function initVisitorCounter() {
+    var valEl = document.getElementById('visitor-counter-value');
+    var wrapEl = document.getElementById('visitor-counter');
+    if (!valEl) return;
+
+    var STORAGE_KEY = 'webgis_ajibarang_visit_count';
+    var SESSION_KEY = 'webgis_ajibarang_session_counted';
+
+    function renderCount(num) {
+      valEl.textContent = new Intl.NumberFormat('id-ID').format(num);
+    }
+
+    var count = 0;
+    try {
+      var saved = parseInt(window.localStorage.getItem(STORAGE_KEY) || '0', 10);
+      count = Number.isFinite(saved) && saved > 0 ? saved : 0;
+      if (!window.sessionStorage.getItem(SESSION_KEY)) {
+        count += 1;
+        window.localStorage.setItem(STORAGE_KEY, String(count));
+        window.sessionStorage.setItem(SESSION_KEY, '1');
+      } else if (count === 0) {
+        count = 1;
+      }
+    } catch (err) {
+      count = 1;
+    }
+    renderCount(count);
+
+    var cfg = WebGIS.CONFIG || {};
+    if (cfg.visitorCounterEndpoint && typeof global.fetch === 'function') {
+      global
+        .fetch(cfg.visitorCounterEndpoint, { method: 'GET' })
+        .then(function (res) {
+          return res.ok ? res.json() : null;
+        })
+        .then(function (data) {
+          if (data && typeof data.count === 'number') {
+            renderCount(data.count);
+            if (wrapEl) {
+              wrapEl.setAttribute('title', 'Total kunjungan real-time lintas pengguna');
+            }
+          }
+        })
+        .catch(function () {
+          /* Tetap gunakan hitungan lokal jika offline */
+        });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initStickyHeader();
     initActiveNav();
     initMobileMenu();
     initBackButtons();
     initPageTransitions();
+    initVisitorCounter();
   });
 
   WebGIS.UI = {

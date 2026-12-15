@@ -47,9 +47,18 @@
         </a>
       </nav>
 
-      <button class="navbar-toggle" id="navbar-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav-drawer">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
+      <div class="navbar-right">
+        <div class="visitor-counter" id="visitor-counter" title="Jumlah kunjungan tercatat di browser ini (mode web statis)">
+          <span class="visitor-counter-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="visitor-counter-val tabular-nums" id="visitor-counter-value">1</span>
+          <span class="visitor-counter-label">Kunjungan</span>
+        </div>
+
+        <button class="navbar-toggle" id="navbar-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -228,15 +237,15 @@
   <!-- Script Peta Leaflet & Data QGIS2WEB Terbaru (Tanpa Modifikasi Data) -->
   <script src="assets/vendor/leaflet/leaflet.js"></script>
   <script src="qgis2web/layers/layers_manifest.js"></script>
-  <script src="qgis2web/layers/DesaPancurendang_1.js"></script>
-  <script src="qgis2web/layers/DesaAjibarangWetan_2.js"></script>
-  <script src="qgis2web/layers/DesaSawangan_3.js"></script>
-  <script src="qgis2web/layers/DesaPancasan_4.js"></script>
-  <script src="qgis2web/layers/PointDesaPancurendang_5.js"></script>
-  <script src="qgis2web/layers/KecamatanAjibarang_6.js"></script>
-  <script src="qgis2web/layers/PointDesaSawangan_7.js"></script>
-  <script src="qgis2web/layers/PointDesaAjibarangWetan_8.js"></script>
-  <script src="qgis2web/layers/PointDesaPancasan_9.js"></script>
+  <script src="qgis2web/layers/DesaSawangan_1.js"></script>
+  <script src="qgis2web/layers/DesaPancurendang_2.js"></script>
+  <script src="qgis2web/layers/DesaPancasan_3.js"></script>
+  <script src="qgis2web/layers/DesaAjibarangWetan_4.js"></script>
+  <script src="qgis2web/layers/KecamatanAjibarang_5.js"></script>
+  <script src="qgis2web/layers/PointDesaSawangan_6.js"></script>
+  <script src="qgis2web/layers/PointDesaPancurendang_7.js"></script>
+  <script src="qgis2web/layers/PointDesaPancasan_8.js"></script>
+  <script src="qgis2web/layers/PointDesaAjibarangWetan_9.js"></script>
 
   <!-- Script Aplikasi WebGIS -->
   <script src="js/site-config.js"></script>

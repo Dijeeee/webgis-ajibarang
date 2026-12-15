@@ -17,6 +17,8 @@
       kodeKecamatan: '33.02.14',
       mottoDaerah: 'Rarasing Rasa Wiwaraning Praja',
       logoPath: 'assets/img/logo-banyumas.png'
-    }
+    },
+    /* Opsional: isi URL endpoint API/Firebase untuk penghitung kunjungan global real-time */
+    visitorCounterEndpoint: null
   };
 })(window);

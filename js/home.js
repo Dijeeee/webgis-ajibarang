@@ -147,12 +147,15 @@
       elDesaSub.textContent =
         stats.totalDesa + ' poligon desa & ' + stats.totalPointLayers + ' layer point (' + GIS.formatNumber(stats.totalPointPolygons) + ' objek)';
     }
-    if (elLuas) elLuas.textContent = GIS.formatDecimal(stats.kecamatanAreaKm2, 2) + ' km²';
+    if (elLuas) {
+      elLuas.textContent = GIS.formatKm2(stats.totalLuasKm2) + ' km²';
+    }
     if (elLuasSub) {
       elLuasSub.textContent =
-        'Batas Kec. Ajibarang · ' + stats.totalDesa + ' desa detail: ' +
-        GIS.formatDecimal(stats.totalAreaKm2, 2) + ' km² (LuasWil: ' +
-        (stats.totalLuasWilAttr !== null ? GIS.formatNumber(stats.totalLuasWilAttr) : '-') + ')';
+        'Atribut GIS: LuasWil (' +
+        GIS.formatDecimal(stats.totalLuasHa, 2) +
+        ' ha) · Batas Kec.: ' +
+        GIS.formatDecimal(stats.kecamatanAreaKm2, 2) + ' km²';
     }
     if (elPend) {
       elPend.textContent =
@@ -195,9 +198,11 @@
           },
           onEachFeature: function (feature, subLayer) {
             var pend = v.jmlPend !== null ? GIS.formatNumber(v.jmlPend) + ' jiwa' : '-';
+            var luasKm2Txt = GIS.formatKm2(v.luasKm2) + ' km²';
+            var luasHaTxt = GIS.formatDecimal(v.luasHa, 2) + ' ha';
             subLayer.bindTooltip(
               '<strong>' + GIS.escapeHtml(v.nama) + '</strong><br>' +
-              'Penduduk: ' + pend + ' &middot; ' + GIS.formatDecimal(v.areaKm2, 2) + ' km²',
+              'Penduduk: ' + pend + ' &middot; ' + luasKm2Txt + ' (' + luasHaTxt + ')',
               { sticky: true }
             );
             subLayer.on({
@@ -273,8 +278,8 @@
     for (var i = 0; i < alpha.length; i++) {
       var v = alpha[i];
       var pendTxt = v.jmlPend !== null ? GIS.formatNumber(v.jmlPend) + ' jiwa' : '-';
-      var areaTxt = GIS.formatDecimal(v.areaKm2, 2) + ' km²';
-      var luasAttrTxt = v.luasWil !== null ? GIS.formatNumber(v.luasWil) : '-';
+      var luasKm2Txt = GIS.formatKm2(v.luasKm2) + ' km²';
+      var luasHaTxt = GIS.formatDecimal(v.luasHa, 2) + ' ha';
 
       html +=
         '<article class="card card--interactive village-card">' +
@@ -294,12 +299,12 @@
               '<div class="village-metric-value tabular-nums">' + pendTxt + '</div>' +
             '</div>' +
             '<div>' +
-              '<div class="village-metric-label">Luas Poligon</div>' +
-              '<div class="village-metric-value tabular-nums">' + areaTxt + '</div>' +
+              '<div class="village-metric-label">Luas Wilayah</div>' +
+              '<div class="village-metric-value tabular-nums">' + luasKm2Txt + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="village-card-footer">' +
-            '<span style="font-size:0.78rem; color:var(--color-text-muted);" class="tabular-nums">Atribut LuasWil: ' + luasAttrTxt + '</span>' +
+            '<span style="font-size:0.78rem; color:var(--color-text-muted);" class="tabular-nums">Atribut GIS: LuasWil (' + luasHaTxt + ')</span>' +
             '<a class="btn btn-primary btn-sm" href="peta.html?desa=' + encodeURIComponent(v.kodeKd) + '">Lihat di Peta &rarr;</a>' +
           '</div>' +
         '</article>';

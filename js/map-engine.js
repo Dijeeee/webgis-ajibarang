@@ -206,8 +206,8 @@
 
     function buildPopupHtml(village) {
       var pendText = village.jmlPend !== null ? GIS.formatNumber(village.jmlPend) + ' jiwa' : 'Tidak tersedia';
-      var luasAttr = village.luasWil !== null ? GIS.formatNumber(village.luasWil) : '-';
-      var areaKm2 = GIS.formatDecimal(village.areaKm2, 2) + ' km&sup2;';
+      var luasKm2Text = GIS.formatKm2(village.luasKm2) + ' km&sup2;';
+      var luasHaText = GIS.formatDecimal(village.luasHa, 2) + ' ha';
 
       return (
         '<div class="gis-popup-card">' +
@@ -224,8 +224,8 @@
               '<div class="gis-popup-stat-val tabular-nums">' + pendText + '</div>' +
             '</div>' +
             '<div class="gis-popup-stat">' +
-              '<div class="gis-popup-stat-label">Luas (Poligon / Atribut)</div>' +
-              '<div class="gis-popup-stat-val tabular-nums">' + areaKm2 + ' <span style="font-weight:500;font-size:0.74rem;color:#6b8079;">(' + luasAttr + ')</span></div>' +
+              '<div class="gis-popup-stat-label">Luas Wilayah</div>' +
+              '<div class="gis-popup-stat-val tabular-nums">' + luasKm2Text + ' <span style="font-weight:500;font-size:0.74rem;color:#6b8079;">(' + luasHaText + ')</span></div>' +
             '</div>' +
           '</div>' +
           '<button type="button" class="gis-popup-btn" data-popup-focus="' + GIS.escapeHtml(village.key) + '">Lihat Detail di Panel Informasi</button>' +
@@ -449,8 +449,8 @@
 
       var pendDisplay = village.jmlPend !== null ? GIS.formatNumber(village.jmlPend) + ' jiwa' : 'Tidak tersedia';
       var luasAttrDisplay = village.luasWil !== null ? GIS.formatNumber(village.luasWil) : 'Tidak tersedia';
-      var areaKm2Display = GIS.formatDecimal(village.areaKm2, 2) + ' km&sup2;';
-      var areaHaDisplay = GIS.formatDecimal(village.areaHa, 2) + ' ha';
+      var luasKm2Display = GIS.formatKm2(village.luasKm2) + ' km&sup2;';
+      var luasHaDisplay = GIS.formatDecimal(village.luasHa, 2) + ' ha';
 
       infoPanelBody.innerHTML =
         '<div class="info-kpi-grid">' +
@@ -461,8 +461,8 @@
           '</div>' +
           '<div class="info-kpi-card">' +
             '<div class="info-kpi-label">Luas Wilayah</div>' +
-            '<div class="info-kpi-value tabular-nums">' + areaKm2Display + '</div>' +
-            '<div class="info-kpi-sub tabular-nums">' + areaHaDisplay + ' &middot; LuasWil: ' + luasAttrDisplay + '</div>' +
+            '<div class="info-kpi-value tabular-nums">' + luasKm2Display + '</div>' +
+            '<div class="info-kpi-sub tabular-nums">Atribut GIS: LuasWil (' + luasHaDisplay + ')</div>' +
           '</div>' +
         '</div>' +
 

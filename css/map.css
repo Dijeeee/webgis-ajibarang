@@ -813,10 +813,10 @@
 }
 
 .village-map-label,
-.css_DesaPancurendang_1,
-.css_DesaAjibarangWetan_2,
-.css_DesaSawangan_3,
-.css_DesaPancasan_4 {
+.css_DesaSawangan_1,
+.css_DesaPancurendang_2,
+.css_DesaPancasan_3,
+.css_DesaAjibarangWetan_4 {
   pointer-events: none !important;
   font-family: var(--font-sans) !important;
   font-size: 11px !important;

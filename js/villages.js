@@ -33,9 +33,11 @@
         stats.totalDesa +
         ' Desa Terpetakan · Total Penduduk ' +
         GIS.formatNumber(stats.totalPenduduk) +
-        ' Jiwa · Luas Poligon ' +
-        GIS.formatDecimal(stats.totalAreaKm2, 2) +
-        ' km²';
+        ' Jiwa · Total Luas ' +
+        GIS.formatKm2(stats.totalLuasKm2) +
+        ' km² (' +
+        GIS.formatDecimal(stats.totalLuasHa, 2) +
+        ' ha)';
     }
 
     var currentView = window.innerWidth < 768 ? 'cards' : 'table';
@@ -67,7 +69,7 @@
           return (b.jmlPend || 0) - (a.jmlPend || 0);
         }
         if (sortBy === 'area-desc') {
-          return (b.areaKm2 || 0) - (a.areaKm2 || 0);
+          return (b.luasWil || 0) - (a.luasWil || 0);
         }
         if (sortBy === 'code-asc') {
           return String(a.kodeKd).localeCompare(String(b.kodeKd), 'id');
@@ -108,8 +110,8 @@
         for (var i = 0; i < list.length; i++) {
           var v = list[i];
           var pendTxt = v.jmlPend !== null ? GIS.formatNumber(v.jmlPend) + ' jiwa' : '-';
-          var areaTxt = GIS.formatDecimal(v.areaKm2, 2) + ' km²';
-          var luasAttr = v.luasWil !== null ? GIS.formatNumber(v.luasWil) : '-';
+          var luasKm2Txt = GIS.formatKm2(v.luasKm2) + ' km²';
+          var luasHaTxt = GIS.formatDecimal(v.luasHa, 2) + ' ha';
 
           rowsHtml +=
             '<tr>' +
@@ -125,8 +127,8 @@
               '</td>' +
               '<td><code class="tabular-nums">' + GIS.escapeHtml(v.kodeKd) + '</code></td>' +
               '<td class="tabular-nums">' +
-                '<div style="font-weight:650;">' + areaTxt + '</div>' +
-                '<div style="font-size:0.76rem; color:var(--color-text-muted);">Atribut LuasWil: ' + luasAttr + '</div>' +
+                '<div style="font-weight:650;">' + luasKm2Txt + '</div>' +
+                '<div style="font-size:0.76rem; color:var(--color-text-muted);">Atribut GIS: LuasWil (' + luasHaTxt + ')</div>' +
               '</td>' +
               '<td class="tabular-nums" style="font-weight:650;">' + pendTxt + '</td>' +
               '<td style="text-align:right;">' +
@@ -145,8 +147,8 @@
         for (var j = 0; j < list.length; j++) {
           var item = list[j];
           var pendVal = item.jmlPend !== null ? GIS.formatNumber(item.jmlPend) + ' jiwa' : '-';
-          var areaVal = GIS.formatDecimal(item.areaKm2, 2) + ' km²';
-          var luasVal = item.luasWil !== null ? GIS.formatNumber(item.luasWil) : '-';
+          var luasKm2Val = GIS.formatKm2(item.luasKm2) + ' km²';
+          var luasHaVal = GIS.formatDecimal(item.luasHa, 2) + ' ha';
 
           cardsHtml +=
             '<article class="card card--interactive village-card">' +
@@ -167,11 +169,11 @@
                 '</div>' +
                 '<div>' +
                   '<div class="village-metric-label">Luas Wilayah</div>' +
-                  '<div class="village-metric-value tabular-nums">' + areaVal + '</div>' +
+                  '<div class="village-metric-value tabular-nums">' + luasKm2Val + '</div>' +
                 '</div>' +
               '</div>' +
               '<div class="village-card-footer">' +
-                '<span style="font-size:0.78rem; color:var(--color-text-muted);" class="tabular-nums">LuasWil GIS: ' + luasVal + '</span>' +
+                '<span style="font-size:0.78rem; color:var(--color-text-muted);" class="tabular-nums">Atribut GIS: LuasWil (' + luasHaVal + ')</span>' +
                 '<a class="btn btn-primary btn-sm" href="peta.html?desa=' + encodeURIComponent(item.kodeKd) + '">Lihat Peta &rarr;</a>' +
               '</div>' +
             '</article>';
