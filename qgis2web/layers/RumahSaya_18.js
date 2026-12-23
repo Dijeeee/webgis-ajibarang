@@ -1,0 +1,1 @@
+var json_RumahSaya_18 = {"type":"FeatureCollection","name":"RumahSaya_18","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"NamaRumah":"Rumah Nur Muhamad"},"geometry":{"type":"Point","coordinates":[109.077156910979838,-7.432031211146494]}}]}

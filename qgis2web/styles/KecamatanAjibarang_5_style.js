@@ -23,7 +23,7 @@ var style_KecamatanAjibarang_5 = function(feature, resolution){
         labelText = String("");
     }
     var style = [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(255,0,0,1.0)', lineDash: [4.9399999999999995,0.988], lineCap: 'butt', lineJoin: 'miter', width: 0.988}),
+        stroke: new ol.style.Stroke({color: 'rgba(255,0,0,1.0)', lineDash: [7.6,1.52], lineCap: 'butt', lineJoin: 'miter', width: 1.52}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
