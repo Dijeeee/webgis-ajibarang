@@ -22,6 +22,7 @@
       var elCrs = document.getElementById('about-crs');
       var elAttrCount = document.getElementById('about-attr-count');
       var elLayerList = document.getElementById('about-layer-list');
+      var extraLayers = GIS.getExtraLayers ? GIS.getExtraLayers() : [];
 
       if (elLayerCount) {
         elLayerCount.textContent =
@@ -32,7 +33,11 @@
           stats.totalPointLayers +
           ' Point Desa, ' +
           stats.totalBoundaryLayers +
-          ' Batas Kecamatan) + Google Maps';
+          ' Batas Kecamatan, ' +
+          stats.totalLineLayers +
+          ' Jalan & Sungai, ' +
+          stats.totalPoiLayers +
+          ' Fasilitas/POI) + Google Maps';
       }
       if (elCrs) {
         elCrs.textContent = stats.crs + ' (WGS 84 Geographic)';
@@ -65,6 +70,14 @@
             '<span class="tech-chip">' +
               '<span class="color-dot" style="background:' + GIS.escapeHtml(pt.hexColor) + ';"></span>' +
               '<span>' + GIS.escapeHtml(pt.displayLabel) + '</span>' +
+            '</span>';
+        }
+        for (var e = 0; e < extraLayers.length; e++) {
+          var ex = extraLayers[e];
+          badges +=
+            '<span class="tech-chip">' +
+              '<span class="color-dot" style="background:' + GIS.escapeHtml(ex.hexColor) + ';"></span>' +
+              '<span>' + GIS.escapeHtml(ex.displayLabel) + ' (' + GIS.formatNumber(ex.featureCount) + ')</span>' +
             '</span>';
         }
         elLayerList.innerHTML = badges;

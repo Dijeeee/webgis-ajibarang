@@ -97,7 +97,11 @@
       legendImg: 'qgis2web/styles/legend/PointDesaAjibarangWetan_9.png',
       fillColor: 'rgba(213,180,60,1.0)',
       hexColor: '#d5b43c',
-      strokeColor: 'rgba(35,35,35,1.0)'
+      strokeColor: 'rgba(35,35,35,1.0)',
+      maxResolution: 2.5204019537035762,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19
     },
     {
       key: 'PointDesaPancasan_8',
@@ -108,9 +112,13 @@
       zIndex: 413,
       displayLabel: 'Point Desa Pancasan',
       legendImg: 'qgis2web/styles/legend/PointDesaPancasan_8.png',
-      fillColor: 'rgba(135,39,10,1.0)',
-      hexColor: '#87270a',
-      strokeColor: 'rgba(35,35,35,1.0)'
+      fillColor: 'rgba(229,182,54,1.0)',
+      hexColor: '#e5b636',
+      strokeColor: 'rgba(35,35,35,1.0)',
+      maxResolution: 2.5204019537035762,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19
     },
     {
       key: 'PointDesaPancurendang_7',
@@ -123,7 +131,11 @@
       legendImg: 'qgis2web/styles/legend/PointDesaPancurendang_7.png',
       fillColor: 'rgba(133,182,111,1.0)',
       hexColor: '#85b66f',
-      strokeColor: 'rgba(35,35,35,1.0)'
+      strokeColor: 'rgba(35,35,35,1.0)',
+      maxResolution: 2.5204019537035762,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19
     },
     {
       key: 'PointDesaSawangan_6',
@@ -136,7 +148,386 @@
       legendImg: 'qgis2web/styles/legend/PointDesaSawangan_6.png',
       fillColor: 'rgba(106,213,237,1.0)',
       hexColor: '#6ad5ed',
-      strokeColor: 'rgba(35,35,35,1.0)'
+      strokeColor: 'rgba(35,35,35,1.0)',
+      maxResolution: 2.5204019537035762,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19
+    }
+  ];
+
+  /* 18 Layer Tambahan (Jaringan Jalan, Sungai, dan Fasilitas/POI) persis skala zoom & simbologi QGIS2WEB */
+  var EXTRA_LAYER_DEFINITIONS = [
+    {
+      key: 'JlKabupaten_14',
+      globalVar: 'json_JlKabupaten_14',
+      category: 'line',
+      zIndex: 409,
+      displayLabel: 'Jl. Kabupaten',
+      legendImg: 'qgis2web/styles/legend/JlKabupaten_14.png',
+      strokeColor: 'rgba(137,163,190,1.0)',
+      hexColor: '#89a3be',
+      weight: 4.5,
+      maxResolution: null,
+      minResolution: null,
+      labelField: 'Nama Jalan'
+    },
+    {
+      key: 'JlDesa_12',
+      globalVar: 'json_JlDesa_12',
+      category: 'line',
+      zIndex: 408,
+      displayLabel: 'Jl. Desa',
+      legendImg: 'qgis2web/styles/legend/JlDesa_12_0.png',
+      strokeColor: 'rgba(135,39,10,1.0)',
+      hexColor: '#87270a',
+      weight: 3.4,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      labelField: 'Nama Jalan'
+    },
+    {
+      key: 'JlPTSemenBima_13',
+      globalVar: 'json_JlPTSemenBima_13',
+      category: 'line',
+      zIndex: 408,
+      displayLabel: 'Jl. PT Semen Bima',
+      legendImg: 'qgis2web/styles/legend/JlPTSemenBima_13.png',
+      strokeColor: 'rgba(231,86,86,1.0)',
+      hexColor: '#e75656',
+      weight: 4.5,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.7001116538065492,
+      minZoomHint: 16,
+      maxZoomHint: 17,
+      labelField: 'NamaJalan'
+    },
+    {
+      key: 'JlRW_10',
+      globalVar: 'json_JlRW_10',
+      category: 'line',
+      zIndex: 407,
+      displayLabel: 'Jl. RW',
+      legendImg: 'qgis2web/styles/legend/JlRW_10_0.png',
+      strokeColor: 'rgba(75,185,202,1.0)',
+      hexColor: '#4bb9ca',
+      weight: 1.9,
+      maxResolution: 2.240357292180957,
+      minResolution: 0.7001116538065492,
+      minZoomHint: 17,
+      maxZoomHint: 17,
+      styleProp: 'Nama Jalan',
+      stylesByValue: {
+        'Jl. RW 001': { color: 'rgba(113,237,161,1.0)', weight: 1.9 },
+        'Jl. RW 002': { color: 'rgba(226,115,184,1.0)', weight: 1.9 },
+        'Jl. RW 003': { color: 'rgba(129,225,74,1.0)', weight: 1.9 },
+        'Jl. RW 004': { color: 'rgba(221,204,75,1.0)', weight: 1.9 },
+        'Jl. RW 005': { color: 'rgba(204,46,26,1.0)', weight: 1.9 },
+        'Jl. RW 006': { color: 'rgba(75,185,202,1.0)', weight: 1.9 }
+      },
+      labelField: 'Nama Jalan'
+    },
+    {
+      key: 'JlRT_11',
+      globalVar: 'json_JlRT_11',
+      category: 'line',
+      zIndex: 407,
+      displayLabel: 'Jl. RT',
+      legendImg: 'qgis2web/styles/legend/JlRT_11_0.png',
+      strokeColor: 'rgba(113,221,81,1.0)',
+      hexColor: '#71dd51',
+      weight: 1.6,
+      maxResolution: 1.4002233076130983,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 17,
+      maxZoomHint: 19,
+      styleProp: 'Nama Jalan',
+      stylesByValue: {
+        'Jl. RT 001': { color: 'rgba(113,221,81,1.0)', weight: 1.6 },
+        'Jl. RT 003': { color: 'rgba(212,232,27,1.0)', weight: 1.6 },
+        'Jl. RT 004': { color: 'rgba(214,53,93,1.0)', weight: 1.6 },
+        'Jl. RT 005': { color: 'rgba(53,230,130,1.0)', weight: 1.6 },
+        'Jl. RT 006': { color: 'rgba(228,98,217,1.0)', weight: 1.6 },
+        'Jl. RT 007': { color: 'rgba(229,172,131,1.0)', weight: 1.6 },
+        'Jl. RT 008': { color: 'rgba(77,205,217,1.0)', weight: 1.6 }
+      },
+      labelField: 'Nama Jalan'
+    },
+    {
+      key: 'LineSawangan_15',
+      globalVar: 'json_LineSawangan_15',
+      category: 'line',
+      zIndex: 406,
+      displayLabel: 'Line Sawangan',
+      legendImg: 'qgis2web/styles/legend/LineSawangan_15.png',
+      strokeColor: 'rgba(255,234,0,1.0)',
+      hexColor: '#ffea00',
+      weight: 1.8,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19
+    },
+    {
+      key: 'LineAjibarangWetan_16',
+      globalVar: 'json_LineAjibarangWetan_16',
+      category: 'line',
+      zIndex: 406,
+      displayLabel: 'Line Ajibarang Wetan',
+      legendImg: 'qgis2web/styles/legend/LineAjibarangWetan_16_0.png',
+      strokeColor: 'rgba(217,29,26,1.0)',
+      hexColor: '#d91d1a',
+      weight: 1.8,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      styleProp: 'highway',
+      stylesByValue: {
+        residential: { color: 'rgba(217,29,26,1.0)', weight: 1.8 },
+        service: { color: 'rgba(205,207,112,1.0)', weight: 1.8 },
+        tertiary: { color: 'rgba(137,163,190,1.0)', weight: 4.5 },
+        trunk: { color: 'rgba(137,163,190,1.0)', weight: 4.5 },
+        trunk_link: { color: 'rgba(96,214,216,1.0)', weight: 1.8 }
+      },
+      labelField: 'name'
+    },
+    {
+      key: 'LinePancurendang_17',
+      globalVar: 'json_LinePancurendang_17',
+      category: 'line',
+      zIndex: 406,
+      displayLabel: 'Line Pancurendang',
+      legendImg: 'qgis2web/styles/legend/LinePancurendang_17_0.png',
+      strokeColor: 'rgba(38,0,255,1.0)',
+      hexColor: '#2600ff',
+      weight: 1.8,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      styleProp: 'highway',
+      stylesByValue: {
+        living_street: { color: 'rgba(38,0,255,1.0)', weight: 1.8 },
+        residential: { color: 'rgba(214,92,87,1.0)', weight: 1.8 },
+        service: { color: 'rgba(213,81,209,1.0)', weight: 1.8 },
+        tertiary: { color: 'rgba(122,217,219,1.0)', weight: 1.8 },
+        trunk: { color: 'rgba(137,163,190,1.0)', weight: 4.5 }
+      }
+    },
+    {
+      key: 'Sungai_27',
+      globalVar: 'json_Sungai_27',
+      category: 'line',
+      zIndex: 409,
+      displayLabel: 'Sungai',
+      legendImg: 'qgis2web/styles/legend/Sungai_27_0.png',
+      strokeColor: 'rgba(145,218,238,1.0)',
+      hexColor: '#91daee',
+      weight: 2.4,
+      maxResolution: null,
+      minResolution: null,
+      styleProp: 'NamaSungai',
+      stylesByValue: {
+        'Kali Gede Wlaharsari - Tipar': { color: 'rgba(145,218,238,1.0)', weight: 4.5 },
+        'Kali Karang Dawung': { color: 'rgba(153,222,235,1.0)', weight: 2.0 },
+        'Kali Sabrang': { color: 'rgba(153,222,235,1.0)', weight: 2.0 },
+        'Kali wangan Sawangan': { color: 'rgba(153,222,235,1.0)', weight: 2.0 },
+        'Sungai mata air gunung': { color: 'rgba(153,222,235,1.0)', weight: 2.0 },
+        'Tanjilik Sungai Tajum': { color: 'rgba(153,222,235,1.0)', weight: 2.0 }
+      },
+      labelField: 'NamaSungai'
+    },
+    {
+      key: 'RumahSaya_18',
+      globalVar: 'json_RumahSaya_18',
+      category: 'poi',
+      zIndex: 438,
+      displayLabel: 'Rumah Saya',
+      legendImg: 'qgis2web/styles/home_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg',
+      iconSrc: 'qgis2web/styles/home_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg',
+      fillColor: '#1e293b',
+      hexColor: '#1e293b',
+      strokeColor: '#ffffff',
+      radius: 6,
+      maxResolution: 3.080491276748816,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      labelField: 'NamaRumah'
+    },
+    {
+      key: 'Pendidikan_19',
+      globalVar: 'json_Pendidikan_19',
+      category: 'poi',
+      zIndex: 437,
+      displayLabel: 'Pendidikan',
+      legendImg: 'qgis2web/styles/legend/Pendidikan_19.png',
+      iconSrc: 'qgis2web/styles/school_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg',
+      badgeBg: 'rgba(47,158,109,1.0)',
+      badgeBorder: 'rgba(255,255,255,0.9)',
+      fillColor: '#2f9e6d',
+      hexColor: '#2f9e6d',
+      strokeColor: '#ffffff',
+      radius: 6,
+      maxResolution: 3.080491276748816,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      labelField: 'NamaTempat'
+    },
+    {
+      key: 'Ibadah_20',
+      globalVar: 'json_Ibadah_20',
+      category: 'poi',
+      zIndex: 436,
+      displayLabel: 'Ibadah',
+      legendImg: 'qgis2web/styles/mosque_24dp_4B77D1_FILL0_wght400_GRAD0_opsz24.svg',
+      iconSrc: 'qgis2web/styles/mosque_24dp_4B77D1_FILL0_wght400_GRAD0_opsz24.svg',
+      fillColor: '#4b77d1',
+      hexColor: '#4b77d1',
+      strokeColor: '#ffffff',
+      radius: 6,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      labelField: 'NamaTempat'
+    },
+    {
+      key: 'Hiburan_21',
+      globalVar: 'json_Hiburan_21',
+      category: 'poi',
+      zIndex: 435,
+      displayLabel: 'Hiburan',
+      legendImg: 'qgis2web/styles/pool_24dp_0000F5_FILL0_wght400_GRAD0_opsz24.svg',
+      iconSrc: 'qgis2web/styles/pool_24dp_0000F5_FILL0_wght400_GRAD0_opsz24.svg',
+      iconProp: 'NamaTempat',
+      iconsByValue: {
+        'Dream Land Futsal Centre': 'qgis2web/styles/sports_soccer_24dp_0000F5_FILL0_wght400_GRAD0_opsz24.svg',
+        'Dream Land Park': 'qgis2web/styles/pool_24dp_0000F5_FILL0_wght400_GRAD0_opsz24.svg',
+        'Kolam Renang Tirta Alami': 'qgis2web/styles/pool_24dp_0000F5_FILL0_wght400_GRAD0_opsz24_1.svg'
+      },
+      fillColor: '#0000f5',
+      hexColor: '#0000f5',
+      strokeColor: '#ffffff',
+      radius: 6,
+      maxResolution: 3.080491276748816,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      labelField: 'NamaTempat'
+    },
+    {
+      key: 'Industri_22',
+      globalVar: 'json_Industri_22',
+      category: 'poi',
+      zIndex: 434,
+      displayLabel: 'Industri',
+      legendImg: 'qgis2web/styles/factory_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg',
+      iconSrc: 'qgis2web/styles/factory_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg',
+      fillColor: '#1e293b',
+      hexColor: '#1e293b',
+      strokeColor: '#ffffff',
+      radius: 6,
+      maxResolution: 7.00111653806549,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 15,
+      maxZoomHint: 19,
+      labelField: 'NamaTempat'
+    },
+    {
+      key: 'InfrastrukturFasilitasPublik_23',
+      globalVar: 'json_InfrastrukturFasilitasPublik_23',
+      category: 'poi',
+      zIndex: 433,
+      displayLabel: 'Infrastruktur & Fasilitas Publik',
+      legendImg: 'qgis2web/styles/gate_24dp_BB271A_FILL0_wght400_GRAD0_opsz24.svg',
+      iconSrc: 'qgis2web/styles/gate_24dp_BB271A_FILL0_wght400_GRAD0_opsz24.svg',
+      iconProp: 'NamaTempat',
+      iconsByValue: {
+        'Jembatan Tajum Karangbawang': 'qgis2web/styles/outdoor_garden_24dp_7A2917_FILL0_wght400_GRAD0_opsz24.svg',
+        'Kolam Kenang Buana Ikan': 'qgis2web/styles/set_meal_24dp_274483_FILL0_wght400_GRAD0_opsz24.svg',
+        'Lapangan Adisana': 'qgis2web/styles/check_box_outline_blank_24dp_18333C_FILL0_wght400_GRAD0_opsz24.svg',
+        'Makom mbah bojong sari/mbah Laban': 'qgis2web/styles/gate_24dp_BB271A_FILL0_wght400_GRAD0_opsz24.svg',
+        'Tanjilik sungai tajum': 'qgis2web/styles/water_24dp_75FBFD_FILL0_wght400_GRAD0_opsz24.svg',
+        'TPS & Budidaya Magot': 'qgis2web/styles/recycling_24dp_48752C_FILL0_wght400_GRAD0_opsz24.svg',
+        'TPU  & Maqom Mbah Kyai Sholeh Musthofa': 'qgis2web/styles/gate_24dp_BB271A_FILL0_wght400_GRAD0_opsz24_1.svg',
+        'TPU Sabrang Gati': 'qgis2web/styles/gate_24dp_BB271A_FILL0_wght400_GRAD0_opsz24_2.svg',
+        'TPU Wlaharsari': 'qgis2web/styles/gate_24dp_BB271A_FILL0_wght400_GRAD0_opsz24_3.svg'
+      },
+      fillColor: '#0d9488',
+      hexColor: '#0d9488',
+      strokeColor: '#ffffff',
+      radius: 6,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      labelField: 'NamaTempat'
+    },
+    {
+      key: 'LayananKesehatan_24',
+      globalVar: 'json_LayananKesehatan_24',
+      category: 'poi',
+      zIndex: 432,
+      displayLabel: 'Layanan Kesehatan',
+      legendImg: 'qgis2web/styles/legend/LayananKesehatan_24_0.png',
+      iconSrc: 'qgis2web/styles/health_hospital.svg',
+      badgeBg: 'rgba(247,251,255,1.0)',
+      badgeBorder: 'rgba(35,35,35,1.0)',
+      iconProp: 'NamaTempat',
+      iconsByValue: {
+        'Posyandu Bu Wiwin': 'qgis2web/styles/health_hospital.svg',
+        'Posyandu Putra Jaya': 'qgis2web/styles/health_hospital_1.svg'
+      },
+      fillColor: '#dc2626',
+      hexColor: '#dc2626',
+      strokeColor: '#232323',
+      radius: 6,
+      maxResolution: 3.500558269032745,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 16,
+      maxZoomHint: 19,
+      labelField: 'NamaTempat'
+    },
+    {
+      key: 'LayananMasyarakat_25',
+      globalVar: 'json_LayananMasyarakat_25',
+      category: 'poi',
+      zIndex: 431,
+      displayLabel: 'Layanan Masyarakat',
+      legendImg: 'qgis2web/styles/tourist_museum.svg',
+      iconSrc: 'qgis2web/styles/tourist_museum.svg',
+      fillColor: '#729b6f',
+      hexColor: '#729b6f',
+      strokeColor: '#ffffff',
+      radius: 6,
+      maxResolution: 7.00111653806549,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 15,
+      maxZoomHint: 19,
+      labelField: 'NamaTempat'
+    },
+    {
+      key: 'PointAjibarangWetan_26',
+      globalVar: 'json_PointAjibarangWetan_26',
+      category: 'poi',
+      zIndex: 430,
+      displayLabel: 'Point Ajibarang Wetan',
+      legendImg: 'qgis2web/styles/factory_24dp_000000_FILL0_wght400_GRAD0_opsz24_1.svg',
+      iconSrc: 'qgis2web/styles/factory_24dp_000000_FILL0_wght400_GRAD0_opsz24_1.svg',
+      fillColor: '#1e293b',
+      hexColor: '#1e293b',
+      strokeColor: '#ffffff',
+      radius: 5.5,
+      maxResolution: 7.00111653806549,
+      minResolution: 0.28004466152261964,
+      minZoomHint: 15,
+      maxZoomHint: 19,
+      labelField: null
     }
   ];
 
@@ -316,6 +707,10 @@
         fillColor: def.fillColor,
         hexColor: def.hexColor,
         strokeColor: def.strokeColor,
+        maxResolution: def.maxResolution !== undefined ? def.maxResolution : null,
+        minResolution: def.minResolution !== undefined ? def.minResolution : null,
+        minZoomHint: def.minZoomHint || null,
+        maxZoomHint: def.maxZoomHint || null,
         geojson: geojson,
         feature: feature,
         properties: props,
@@ -404,6 +799,48 @@
     return loadBoundaryLayer() || null;
   }
 
+  function loadExtraLayers() {
+    var list = [];
+    for (var i = 0; i < EXTRA_LAYER_DEFINITIONS.length; i++) {
+      var def = EXTRA_LAYER_DEFINITIONS[i];
+      var geojson = global[def.globalVar];
+      if (!geojson || !Array.isArray(geojson.features) || !geojson.features.length) continue;
+      list.push({
+        key: def.key,
+        globalVar: def.globalVar,
+        category: def.category,
+        paneName: 'pane_' + def.key,
+        zIndex: def.zIndex,
+        displayLabel: def.displayLabel,
+        legendImg: def.legendImg,
+        strokeColor: def.strokeColor,
+        fillColor: def.fillColor || def.strokeColor,
+        hexColor: def.hexColor,
+        weight: def.weight || 2,
+        radius: def.radius || 5.5,
+        maxResolution: def.maxResolution !== undefined ? def.maxResolution : null,
+        minResolution: def.minResolution !== undefined ? def.minResolution : null,
+        minZoomHint: def.minZoomHint || null,
+        maxZoomHint: def.maxZoomHint || null,
+        styleProp: def.styleProp || null,
+        stylesByValue: def.stylesByValue || null,
+        iconSrc: def.iconSrc || null,
+        iconProp: def.iconProp || null,
+        iconsByValue: def.iconsByValue || null,
+        badgeBg: def.badgeBg || null,
+        badgeBorder: def.badgeBorder || null,
+        labelField: def.labelField || null,
+        featureCount: geojson.features.length,
+        geojson: geojson
+      });
+    }
+    return list;
+  }
+
+  function getExtraLayers() {
+    return loadExtraLayers().slice();
+  }
+
   function getVillagesAlphabetical() {
     return getVillages().sort(function (a, b) {
       return a.kelDesa.localeCompare(b.kelDesa, 'id');
@@ -470,6 +907,13 @@
     }
 
     var manifest = global.OGIS_LAYER_MANIFEST || null;
+    var extraLayers = loadExtraLayers();
+    var lineCount = 0;
+    var poiCount = 0;
+    for (var e = 0; e < extraLayers.length; e++) {
+      if (extraLayers[e].category === 'line') lineCount += 1;
+      else if (extraLayers[e].category === 'poi') poiCount += 1;
+    }
 
     return {
       totalKecamatan: Object.keys(kecamatanSet).length,
@@ -477,7 +921,10 @@
       totalPointLayers: pointLayers.length,
       totalPointPolygons: totalPointPolygons,
       totalBoundaryLayers: boundary ? 1 : 0,
-      totalVectorLayers: list.length + pointLayers.length + (boundary ? 1 : 0),
+      totalLineLayers: lineCount,
+      totalPoiLayers: poiCount,
+      totalExtraLayers: extraLayers.length,
+      totalVectorLayers: list.length + pointLayers.length + (boundary ? 1 : 0) + extraLayers.length,
       totalPenduduk: hasPenduduk ? totalPenduduk : null,
       totalLuasWilAttr: hasLuasWil ? totalLuasWilAttr : null,
       totalLuasKm2: hasLuasWil ? totalLuasWilAttr / 10000 : totalVillageAreaKm2,
@@ -497,9 +944,11 @@
     BOUNDARY_LAYER_DEFINITION: BOUNDARY_LAYER_DEFINITION,
     LAYER_DEFINITIONS: LAYER_DEFINITIONS,
     POINT_LAYER_DEFINITIONS: POINT_LAYER_DEFINITIONS,
+    EXTRA_LAYER_DEFINITIONS: EXTRA_LAYER_DEFINITIONS,
     getVillages: getVillages,
     getPointLayers: getPointLayers,
     getBoundaryLayer: getBoundaryLayer,
+    getExtraLayers: getExtraLayers,
     getVillagesAlphabetical: getVillagesAlphabetical,
     findVillage: findVillage,
     getSummaryStats: getSummaryStats,

@@ -29,6 +29,7 @@
     var villages = GIS.getVillages();
     var pointLayersData = GIS.getPointLayers();
     var boundaryData = GIS.getBoundaryLayer();
+    var extraLayersData = GIS.getExtraLayers ? GIS.getExtraLayers() : [];
 
     if (!villages.length) {
       if (UI) {
@@ -49,6 +50,7 @@
     var tileErrorToastShown = false;
     var layerEntriesByKey = {};
     var pointEntriesByKey = {};
+    var extraEntriesByKey = {};
     var boundaryEntry = null;
     var searchHighlightIndex = -1;
     var currentSearchMatches = [];
@@ -299,7 +301,34 @@
       })(villages[i]);
     }
 
-    /* ---------- 2. Bangun 4 Layer Point / Permukiman Desa (Canvas Renderer) ---------- */
+    function isMetaInScale(meta) {
+      if (!meta) return true;
+      var z = map.getZoom();
+      var res = 156543.03392804097 / Math.pow(2, z);
+      if (meta.maxResolution !== null && meta.maxResolution !== undefined && res >= meta.maxResolution) {
+        return false;
+      }
+      if (meta.minResolution !== null && meta.minResolution !== undefined && res < meta.minResolution) {
+        return false;
+      }
+      return true;
+    }
+
+    function formatScaleHint(meta) {
+      if (!meta || !meta.minZoomHint) return '';
+      if (meta.maxZoomHint && meta.maxZoomHint < 19) {
+        return 'Z' + meta.minZoomHint + '-' + meta.maxZoomHint;
+      }
+      return 'Z' + meta.minZoomHint + '+';
+    }
+
+    function approximateScaleLabel() {
+      var res = 156543.03392804097 / Math.pow(2, map.getZoom());
+      var denom = Math.max(500, Math.round((res / 0.00028004466152261964) / 100) * 100);
+      return '1:' + GIS.formatNumber(denom);
+    }
+
+    /* ---------- 2. Bangun 4 Layer Point / Permukiman Desa (Canvas + Skala Zoom QGIS) ---------- */
     for (var pIdx = pointLayersData.length - 1; pIdx >= 0; pIdx--) {
       (function (pt) {
         map.createPane(pt.paneName);
@@ -322,7 +351,6 @@
           }
         });
 
-        pointGeoLayer.addTo(map);
         pointEntriesByKey[pt.key] = {
           meta: pt,
           layer: pointGeoLayer,
@@ -331,7 +359,7 @@
       })(pointLayersData[pIdx]);
     }
 
-    /* ---------- 3. Bangun Layer Batas Kecamatan Ajibarang (Dashed Merah) ---------- */
+    /* ---------- 3. Bangun Layer Batas Kecamatan Ajibarang (Dashed Merah QGIS2WEB) ---------- */
     if (boundaryData && boundaryData.geojson) {
       map.createPane(boundaryData.paneName);
       map.getPane(boundaryData.paneName).style.zIndex = boundaryData.zIndex;
@@ -343,9 +371,9 @@
         style: {
           pane: boundaryData.paneName,
           color: boundaryData.strokeColor,
-          weight: 2.2,
+          weight: 1.8,
           opacity: 1,
-          dashArray: '6, 4',
+          dashArray: '8, 3',
           fill: false
         }
       });
@@ -358,7 +386,179 @@
       };
     }
 
-    /* Sinkronisasi Visibilitas Label Desa */
+    /* ---------- 4. Bangun 18 Layer Tambahan (Simbologi SVG Icon + Kategorik + Skala QGIS2WEB) ---------- */
+    function resolveExtraIconUrl(ex, props) {
+      if (ex.iconProp && ex.iconsByValue && props) {
+        var val = props[ex.iconProp];
+        if (val !== null && val !== undefined && ex.iconsByValue[String(val)]) {
+          return ex.iconsByValue[String(val)];
+        }
+      }
+      return ex.iconSrc || ex.legendImg || '';
+    }
+
+    function createPoiDivIcon(ex, props) {
+      var iconUrl = resolveExtraIconUrl(ex, props);
+      var bgStyle = ex.badgeBg ? 'background:' + ex.badgeBg + ';' : '';
+      var borderStyle = ex.badgeBorder ? 'border-color:' + ex.badgeBorder + ';' : '';
+      return L.divIcon({
+        className: 'qgis-poi-marker',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -12],
+        html:
+          '<span class="qgis-poi-badge" style="' + bgStyle + borderStyle + '">' +
+            '<img src="' + GIS.escapeHtml(iconUrl) + '" alt="">' +
+          '</span>'
+      });
+    }
+
+    function resolveExtraLineStyle(ex, feature) {
+      var props = (feature && feature.properties) || {};
+      var color = ex.strokeColor;
+      var weight = ex.weight || 2;
+      if (ex.styleProp && ex.stylesByValue) {
+        var raw = props[ex.styleProp];
+        var matched = raw !== null && raw !== undefined ? ex.stylesByValue[String(raw)] : null;
+        if (matched) {
+          color = matched.color || color;
+          weight = matched.weight || weight;
+        }
+      }
+      return {
+        pane: ex.paneName,
+        color: color,
+        weight: weight,
+        lineCap: 'square',
+        lineJoin: 'bevel',
+        opacity: 0.92
+      };
+    }
+
+    function buildExtraFeaturePopupHtml(layerMeta, feature) {
+      var props = (feature && feature.properties) || {};
+      var title =
+        props.NamaTempat ||
+        props.NamaRumah ||
+        props['Nama Jalan'] ||
+        props.NamaJalan ||
+        props.NamaSungai ||
+        props.name ||
+        layerMeta.displayLabel;
+      var skipKeys = { fid: true, osm_id: true, version: true, timestamp: true };
+      var rows = '';
+      var keys = Object.keys(props);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (skipKeys[k]) continue;
+        var val = props[k];
+        if (val === null || val === undefined || String(val).trim() === '') continue;
+        rows +=
+          '<tr>' +
+            '<td style="padding:3px 10px 3px 0; color:#64748b; font-size:0.78rem;">' + GIS.escapeHtml(k) + '</td>' +
+            '<td style="padding:3px 0; font-weight:600; font-size:0.78rem; color:#0f172a;">' + GIS.escapeHtml(String(val)) + '</td>' +
+          '</tr>';
+      }
+      return (
+        '<div class="qgis-feature-popup">' +
+          '<div style="font-size:0.7rem; font-weight:750; text-transform:uppercase; letter-spacing:0.04em; color:' + GIS.escapeHtml(layerMeta.hexColor) + '; margin-bottom:2px;">' +
+            GIS.escapeHtml(layerMeta.displayLabel) +
+          '</div>' +
+          '<div style="font-size:0.94rem; font-weight:750; color:#0f172a; margin-bottom:6px; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">' +
+            GIS.escapeHtml(String(title)) +
+          '</div>' +
+          (rows ? '<table style="width:100%; border-collapse:collapse;">' + rows + '</table>' : '') +
+        '</div>'
+      );
+    }
+
+    for (var exIdx = 0; exIdx < extraLayersData.length; exIdx++) {
+      (function (ex) {
+        map.createPane(ex.paneName);
+        map.getPane(ex.paneName).style.zIndex = ex.zIndex;
+        map.getPane(ex.paneName).style['mix-blend-mode'] = 'normal';
+
+        var extraGeoLayer;
+        if (ex.category === 'poi') {
+          extraGeoLayer = L.geoJson(ex.geojson, {
+            pane: ex.paneName,
+            pointToLayer: function (feature, latlng) {
+              return L.marker(latlng, {
+                pane: ex.paneName,
+                icon: createPoiDivIcon(ex, feature.properties || {})
+              });
+            },
+            onEachFeature: function (feature, subLayer) {
+              subLayer.bindPopup(buildExtraFeaturePopupHtml(ex, feature), { maxWidth: 310 });
+              var props = feature.properties || {};
+              var lbl = ex.labelField && props[ex.labelField] ? String(props[ex.labelField]).trim() : '';
+              if (lbl) {
+                subLayer.bindTooltip(GIS.escapeHtml(lbl), {
+                  permanent: true,
+                  direction: 'right',
+                  offset: [11, 0],
+                  className: 'qgis-poi-tooltip'
+                });
+              }
+            }
+          });
+        } else {
+          extraGeoLayer = L.geoJson(ex.geojson, {
+            pane: ex.paneName,
+            style: function (feature) {
+              return resolveExtraLineStyle(ex, feature);
+            },
+            onEachFeature: function (feature, subLayer) {
+              subLayer.bindPopup(buildExtraFeaturePopupHtml(ex, feature), { maxWidth: 310 });
+            }
+          });
+        }
+
+        extraEntriesByKey[ex.key] = {
+          meta: ex,
+          layer: extraGeoLayer,
+          visible: true
+        };
+      })(extraLayersData[exIdx]);
+    }
+
+    function syncScaleDependentLayers() {
+      var pKey;
+      for (pKey in pointEntriesByKey) {
+        if (!Object.prototype.hasOwnProperty.call(pointEntriesByKey, pKey)) continue;
+        var ptEntry = pointEntriesByKey[pKey];
+        var ptInScale = isMetaInScale(ptEntry.meta);
+        var shouldShowPt = ptEntry.visible && ptInScale;
+        if (shouldShowPt) {
+          if (!map.hasLayer(ptEntry.layer)) ptEntry.layer.addTo(map);
+        } else {
+          if (map.hasLayer(ptEntry.layer)) map.removeLayer(ptEntry.layer);
+        }
+        var ptCheck = document.querySelector('[data-point-row="' + pKey + '"]');
+        if (ptCheck) ptCheck.classList.toggle('is-out-of-scale', !ptInScale);
+        var ptLeg = document.querySelector('[data-legend-item="' + pKey + '"]');
+        if (ptLeg) ptLeg.classList.toggle('is-out-of-scale', !ptInScale);
+      }
+
+      var eKey;
+      for (eKey in extraEntriesByKey) {
+        if (!Object.prototype.hasOwnProperty.call(extraEntriesByKey, eKey)) continue;
+        var exEntry = extraEntriesByKey[eKey];
+        var exInScale = isMetaInScale(exEntry.meta);
+        var shouldShowEx = exEntry.visible && exInScale;
+        if (shouldShowEx) {
+          if (!map.hasLayer(exEntry.layer)) exEntry.layer.addTo(map);
+        } else {
+          if (map.hasLayer(exEntry.layer)) map.removeLayer(exEntry.layer);
+        }
+        var exCheck = document.querySelector('[data-extra-row="' + eKey + '"]');
+        if (exCheck) exCheck.classList.toggle('is-out-of-scale', !exInScale);
+        var exLeg = document.querySelector('[data-legend-item="' + eKey + '"]');
+        if (exLeg) exLeg.classList.toggle('is-out-of-scale', !exInScale);
+      }
+    }
+
+    /* Sinkronisasi Visibilitas Label Desa & Label POI */
     function refreshLabels() {
       for (var k = 0; k < villages.length; k++) {
         var entry = layerEntriesByKey[villages[k].key];
@@ -371,9 +571,27 @@
           }
         });
       }
+      for (var exKey in extraEntriesByKey) {
+        if (!Object.prototype.hasOwnProperty.call(extraEntriesByKey, exKey)) continue;
+        var exEntry = extraEntriesByKey[exKey];
+        if (exEntry.meta.category !== 'poi') continue;
+        var showPoiLabels = labelsVisible && exEntry.visible && map.hasLayer(exEntry.layer);
+        exEntry.layer.eachLayer(function (subLayer) {
+          var tt = subLayer.getTooltip && subLayer.getTooltip();
+          if (tt && tt._container) {
+            tt._container.style.display = showPoiLabels ? 'block' : 'none';
+            tt._container.style.opacity = showPoiLabels ? '1' : '0';
+          }
+        });
+      }
     }
 
-    map.on('zoomend layeradd layerremove', refreshLabels);
+    syncScaleDependentLayers();
+    map.on('zoomend', function () {
+      syncScaleDependentLayers();
+      refreshLabels();
+    });
+    map.on('layeradd layerremove', refreshLabels);
     refreshLabels();
 
     /* Aktifkan Basemap awal */
@@ -644,6 +862,8 @@
     var basemapListEl = document.getElementById('basemap-radio-list');
     var layerToggleListEl = document.getElementById('layer-toggle-list');
     var pointLayerListEl = document.getElementById('point-layer-toggle-list');
+    var extraLineListEl = document.getElementById('extra-line-toggle-list');
+    var extraPoiListEl = document.getElementById('extra-poi-toggle-list');
     var boundaryLayerListEl = document.getElementById('boundary-layer-toggle-list');
     var legendListEl = document.getElementById('map-legend-list');
     var layersDrawer = document.getElementById('map-layers-drawer');
@@ -651,6 +871,8 @@
     var btnCloseLayers = document.getElementById('btn-close-layers');
     var btnToggleAllLayers = document.getElementById('btn-toggle-all-layers');
     var btnToggleAllPoints = document.getElementById('btn-toggle-all-points');
+    var btnToggleAllLines = document.getElementById('btn-toggle-all-lines');
+    var btnToggleAllPois = document.getElementById('btn-toggle-all-pois');
     var labelsCheckbox = document.getElementById('toggle-village-labels');
     var opacitySlider = document.getElementById('polygon-opacity-slider');
     var opacityValueLabel = document.getElementById('opacity-value-label');
@@ -717,17 +939,51 @@
           var pt = pointLayersData[p];
           var ptEntry = pointEntriesByKey[pt.key];
           var ptChecked = ptEntry ? ptEntry.visible : true;
+          var ptInScale = isMetaInScale(pt);
+          var ptHint = formatScaleHint(pt);
           ptHtml +=
-            '<label class="layer-check-item">' +
+            '<label class="layer-check-item' + (ptInScale ? '' : ' is-out-of-scale') + '" data-point-row="' + GIS.escapeHtml(pt.key) + '">' +
               '<span class="layer-check-left">' +
                 '<input type="checkbox" data-point-toggle="' + GIS.escapeHtml(pt.key) + '"' + (ptChecked ? ' checked' : '') + '>' +
                 '<img class="legend-img-icon" src="' + GIS.escapeHtml(pt.legendImg) + '" alt="">' +
                 '<span>' + GIS.escapeHtml(pt.displayLabel) + '</span>' +
               '</span>' +
-              '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.formatNumber(pt.subPolygonCount) + '</span>' +
+              '<span style="display:flex; align-items:center; gap:5px;">' +
+                (ptHint ? '<span class="layer-scale-badge" title="Muncul otomatis pada tingkat zoom ini">' + GIS.escapeHtml(ptHint) + '</span>' : '') +
+                '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.formatNumber(pt.subPolygonCount) + '</span>' +
+              '</span>' +
             '</label>';
         }
         pointLayerListEl.innerHTML = ptHtml;
+      }
+
+      /* 3b. Layer Jaringan Jalan & Sungai + Fasilitas/POI */
+      if (extraLineListEl || extraPoiListEl) {
+        var lineHtml = '';
+        var poiHtml = '';
+        for (var exi = 0; exi < extraLayersData.length; exi++) {
+          var ex = extraLayersData[exi];
+          var exEntry = extraEntriesByKey[ex.key];
+          var exChecked = exEntry ? exEntry.visible : true;
+          var exInScale = isMetaInScale(ex);
+          var exHint = formatScaleHint(ex);
+          var itemHtml =
+            '<label class="layer-check-item' + (exInScale ? '' : ' is-out-of-scale') + '" data-extra-row="' + GIS.escapeHtml(ex.key) + '">' +
+              '<span class="layer-check-left">' +
+                '<input type="checkbox" data-extra-toggle="' + GIS.escapeHtml(ex.key) + '"' + (exChecked ? ' checked' : '') + '>' +
+                '<img class="legend-img-icon" src="' + GIS.escapeHtml(ex.legendImg) + '" alt="">' +
+                '<span>' + GIS.escapeHtml(ex.displayLabel) + '</span>' +
+              '</span>' +
+              '<span style="display:flex; align-items:center; gap:5px;">' +
+                (exHint ? '<span class="layer-scale-badge" title="Muncul otomatis pada tingkat zoom ini">' + GIS.escapeHtml(exHint) + '</span>' : '') +
+                '<span style="font-size:0.74rem; color:var(--color-text-muted);" class="tabular-nums">' + GIS.formatNumber(ex.featureCount) + '</span>' +
+              '</span>' +
+            '</label>';
+          if (ex.category === 'line') lineHtml += itemHtml;
+          else poiHtml += itemHtml;
+        }
+        if (extraLineListEl) extraLineListEl.innerHTML = lineHtml;
+        if (extraPoiListEl) extraPoiListEl.innerHTML = poiHtml;
       }
 
       /* 4. Legenda Gabungan */
@@ -758,13 +1014,28 @@
         for (var k = 0; k < pointLayersData.length; k++) {
           var ptd = pointLayersData[k];
           var pte = pointEntriesByKey[ptd.key];
+          var ptLegScale = isMetaInScale(ptd);
           legendHtml +=
-            '<div class="legend-item' + (pte && !pte.visible ? ' is-hidden-layer' : '') + '" data-legend-item="' + GIS.escapeHtml(ptd.key) + '">' +
+            '<div class="legend-item' + (pte && !pte.visible ? ' is-hidden-layer' : '') + (ptLegScale ? '' : ' is-out-of-scale') + '" data-legend-item="' + GIS.escapeHtml(ptd.key) + '">' +
               '<span class="legend-item-left">' +
-                '<span class="color-dot" style="background:' + GIS.escapeHtml(ptd.hexColor) + ';"></span>' +
+                '<img class="legend-img-icon" src="' + GIS.escapeHtml(ptd.legendImg) + '" alt="">' +
                 '<span>' + GIS.escapeHtml(ptd.displayLabel) + '</span>' +
               '</span>' +
-              '<span style="font-size:0.74rem; color:var(--color-text-muted);">Sebaran Point</span>' +
+              '<span style="font-size:0.74rem; color:var(--color-text-muted);">' + GIS.escapeHtml(formatScaleHint(ptd) || 'Permukiman') + '</span>' +
+            '</div>';
+        }
+        for (var m = 0; m < extraLayersData.length; m++) {
+          var exd = extraLayersData[m];
+          var exe = extraEntriesByKey[exd.key];
+          var exLegScale = isMetaInScale(exd);
+          var exLegHint = formatScaleHint(exd);
+          legendHtml +=
+            '<div class="legend-item' + (exe && !exe.visible ? ' is-hidden-layer' : '') + (exLegScale ? '' : ' is-out-of-scale') + '" data-legend-item="' + GIS.escapeHtml(exd.key) + '">' +
+              '<span class="legend-item-left">' +
+                '<img class="legend-img-icon" src="' + GIS.escapeHtml(exd.legendImg) + '" alt="">' +
+                '<span>' + GIS.escapeHtml(exd.displayLabel) + '</span>' +
+              '</span>' +
+              '<span style="font-size:0.74rem; color:var(--color-text-muted);">' + GIS.escapeHtml(exLegHint || (exd.category === 'line' ? 'Garis' : 'Ikon')) + '</span>' +
             '</div>';
         }
         legendListEl.innerHTML = legendHtml;
@@ -797,7 +1068,7 @@
       if (!entry) return;
       entry.visible = visible;
 
-      if (visible) {
+      if (visible && isMetaInScale(entry.meta)) {
         if (!map.hasLayer(entry.layer)) entry.layer.addTo(map);
       } else {
         if (map.hasLayer(entry.layer)) map.removeLayer(entry.layer);
@@ -808,6 +1079,27 @@
 
       var leg = legendListEl ? legendListEl.querySelector('[data-legend-item="' + key + '"]') : null;
       if (leg) leg.classList.toggle('is-hidden-layer', !visible);
+    }
+
+    function setExtraLayerVisibility(key, visible) {
+      var entry = extraEntriesByKey[key];
+      if (!entry) return;
+      entry.visible = visible;
+
+      if (visible && isMetaInScale(entry.meta)) {
+        if (!map.hasLayer(entry.layer)) entry.layer.addTo(map);
+      } else {
+        if (map.hasLayer(entry.layer)) map.removeLayer(entry.layer);
+      }
+
+      var container = entry.meta.category === 'line' ? extraLineListEl : extraPoiListEl;
+      var cb = container ? container.querySelector('[data-extra-toggle="' + key + '"]') : null;
+      if (cb) cb.checked = visible;
+
+      var leg = legendListEl ? legendListEl.querySelector('[data-legend-item="' + key + '"]') : null;
+      if (leg) leg.classList.toggle('is-hidden-layer', !visible);
+
+      refreshLabels();
     }
 
     if (boundaryLayerListEl) {
@@ -838,6 +1130,39 @@
         if (key) setPointLayerVisibility(key, e.target.checked);
       });
     }
+
+    function bindExtraToggleContainer(containerEl) {
+      if (!containerEl) return;
+      containerEl.addEventListener('change', function (e) {
+        var key = e.target && e.target.getAttribute('data-extra-toggle');
+        if (key) setExtraLayerVisibility(key, e.target.checked);
+      });
+    }
+    bindExtraToggleContainer(extraLineListEl);
+    bindExtraToggleContainer(extraPoiListEl);
+
+    function bindToggleAllExtra(btnEl, category) {
+      if (!btnEl) return;
+      btnEl.addEventListener('click', function () {
+        var items = [];
+        var anyHidden = false;
+        for (var i = 0; i < extraLayersData.length; i++) {
+          if (extraLayersData[i].category === category) {
+            items.push(extraLayersData[i]);
+            if (extraEntriesByKey[extraLayersData[i].key] && !extraEntriesByKey[extraLayersData[i].key].visible) {
+              anyHidden = true;
+            }
+          }
+        }
+        var targetState = anyHidden;
+        for (var j = 0; j < items.length; j++) {
+          setExtraLayerVisibility(items[j].key, targetState);
+        }
+        btnEl.textContent = targetState ? 'Sembunyikan' : 'Semua';
+      });
+    }
+    bindToggleAllExtra(btnToggleAllLines, 'line');
+    bindToggleAllExtra(btnToggleAllPois, 'poi');
 
     if (btnToggleAllLayers) {
       btnToggleAllLayers.addEventListener('click', function () {
@@ -1108,10 +1433,21 @@
     }
 
     if (coordsChip) {
-      map.on('mousemove', function (e) {
+      var lastCoordsLatLng = map.getCenter();
+      function updateCoordsChip(latlng) {
+        var ll = latlng || lastCoordsLatLng || map.getCenter();
         coordsChip.textContent =
-          'Lat: ' + e.latlng.lat.toFixed(5) + ' | Lng: ' + e.latlng.lng.toFixed(5) + ' · CRS84';
+          'Lat: ' + ll.lat.toFixed(5) + ' | Lng: ' + ll.lng.toFixed(5) +
+          ' · Zoom ' + map.getZoom() + ' (' + approximateScaleLabel() + ') · CRS84';
+      }
+      map.on('mousemove', function (e) {
+        lastCoordsLatLng = e.latlng;
+        updateCoordsChip(e.latlng);
       });
+      map.on('zoomend moveend', function () {
+        updateCoordsChip(lastCoordsLatLng);
+      });
+      updateCoordsChip(map.getCenter());
     }
 
     window.addEventListener('resize', function () {
